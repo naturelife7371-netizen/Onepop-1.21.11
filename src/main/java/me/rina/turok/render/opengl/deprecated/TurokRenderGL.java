@@ -398,7 +398,7 @@ public class TurokRenderGL {
 
 		lineSize(line);
 
-		prepare(GL11.GL_LINE_SMOOTH);
+		prepare(GL11.GL_LINES);
 		{
 			addVertex(x, y);
 			addVertex(x1, xy);
@@ -606,7 +606,7 @@ public class TurokRenderGL {
 	}
 
 	public static void addVertex(float x, float y, float z) {
-		sewTexture(x, y, z);
+		GL11.glVertex3f(x, y, z);
 	}
 
 	public static void addVertex(float x, float y) {

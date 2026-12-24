@@ -1,6 +1,5 @@
 package rina.onepop.club.api;
 
-import rina.onepop.club.Onepop;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -8,15 +7,15 @@ import net.minecraft.client.Minecraft;
  * @since 06/12/20 at 01:04am
  */
 public interface ISLClass {
-    Minecraft mc = Onepop.getMinecraft();
+    Minecraft mc = Minecraft.getInstance();
 
     /**
      * Make the class savable;
      */
-    public void onSave();
+    void onSave();
 
     /**
      * Make the class loadable;
      */
-    public void onLoad();
+    void onLoad();
 }

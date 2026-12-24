@@ -1,6 +1,7 @@
 package me.rina.turok.hardware.keyboard;
 
-import rina.onepop.club.api.util.input.KeyUtil;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * @author SrRina
@@ -8,6 +9,27 @@ import rina.onepop.club.api.util.input.KeyUtil;
  **/
 public class TurokKeyboard {
     public static String toString(int key) {
-        return (key != -1 ? KeyUtil.getKeyName(key) : "NONE");
+        if (key == -1) {
+            return "NONE";
+        }
+
+        try {
+            String glfwName = GLFW.glfwGetKeyName(key, GLFW.glfwGetKeyScancode(key));
+            if (glfwName != null && !glfwName.isEmpty()) {
+                return glfwName.toUpperCase();
+            }
+        } catch (Throwable ignored) {
+        }
+
+        try {
+            InputConstants.Key inputKey = InputConstants.Type.KEYSYM.getOrCreate(key);
+            String name = inputKey.getDisplayName().getString();
+            if (name != null && !name.isEmpty()) {
+                return name.toUpperCase();
+            }
+        } catch (Throwable ignored) {
+        }
+
+        return "KEY_" + key;
     }
 }

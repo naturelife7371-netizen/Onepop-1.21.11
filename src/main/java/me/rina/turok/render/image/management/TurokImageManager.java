@@ -31,6 +31,6 @@ public class TurokImageManager {
 	}
 
 	public static void render(TurokImage image, int x, int y, int w, int h, Color color) {
-		render(image, x, y, w, h, 0, 0, 1, 1, color);
+		render(image, x, y, 0f, 0f, w, h, 0f, 0f, color);
 	}
 }

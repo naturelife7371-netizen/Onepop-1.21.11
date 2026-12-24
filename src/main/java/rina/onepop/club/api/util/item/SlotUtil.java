@@ -18,7 +18,7 @@ public class SlotUtil {
         if (Onepop.MC.getConnection() != null) {
             Onepop.MC.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
         }
-        Onepop.MC.player.getInventory().setSelectedSlot(slot);
+        Onepop.MC.player.getInventory().selected = slot;
     }
 
     public static void setServerCurrentItem(int slot) {
@@ -114,7 +114,7 @@ public class SlotUtil {
 
     public static int getCurrentItemSlotHotBar() {
         if (Onepop.MC.player == null) return 0;
-        return Onepop.MC.player.getInventory().getSelectedSlot();
+        return Onepop.MC.player.getInventory().selected;
     }
 
     public static Item getCurrentItemHotBar() {

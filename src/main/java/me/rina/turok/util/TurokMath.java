@@ -86,7 +86,7 @@ public class TurokMath {
     }
 
     public static TurokRect lerp(TurokRect a, TurokRect b, float ticks) {
-        if (ticks == 1 || ticks == 5) {
+        if (ticks >= 1f) {
             return a.copy(b);
         }
 
@@ -94,7 +94,7 @@ public class TurokMath {
         a.y = TurokMath.serp(a.y, b.y, ticks);
 
         a.width = TurokMath.serp(a.width, b.width, ticks);
-        b.height = TurokMath.serp(a.height, b.height, ticks);
+        a.height = TurokMath.serp(a.height, b.height, ticks);
 
         return a;
     }
