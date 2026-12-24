@@ -90,8 +90,13 @@ public class ModuleClickGUI extends Screen {
         super.onClose();
     }
 
+    @Override
+    protected void init() {
+        super.init();
+    }
+
     // compatibility stubs
     public void setClosingGUI(boolean v) {}
     public void setDocking(boolean v) {}
-    public void init() {}
+    public void initGui() { this.init(); }
 }
