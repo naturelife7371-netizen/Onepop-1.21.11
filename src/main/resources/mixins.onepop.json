@@ -18,6 +18,7 @@
     "player.MixinEntityPlayer",
     "player.MixinPlayerControllerMP",
     "render.MixinItemRenderer",
+    "render.MixinRenderBlock",
     "render.MixinRenderEnderCrystal",
     "render.MixinRenderItem",
     "render.MixinRenderLivingBase"
