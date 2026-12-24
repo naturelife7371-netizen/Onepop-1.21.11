@@ -1,0 +1,16 @@
+﻿.gradle/
+build/
+out/
+run/
+*.iml
+.idea/
+.vscode/
+*.log
+.DS_Store
+_e*.py
+_fix*.py
+fix*.py
+_tmp_*
+_dbg.txt
+to_mojmap.py
+port.py
