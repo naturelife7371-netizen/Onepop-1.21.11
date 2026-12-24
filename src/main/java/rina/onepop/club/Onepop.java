@@ -15,7 +15,6 @@ import rina.onepop.club.api.tracker.management.TrackerManager;
 import rina.onepop.club.client.Wrapper;
 import rina.onepop.club.client.command.*;
 import rina.onepop.club.client.component.*;
-import rina.onepop.club.client.gui.accountmanager.AccountManagerMotherFrame;
 import rina.onepop.club.client.gui.module.ModuleClickGUI;
 import rina.onepop.club.client.gui.overlay.ComponentClickGUI;
 import rina.onepop.club.client.manager.chat.SpammerManager;
@@ -86,6 +85,8 @@ public class Onepop {
 
     public static final Minecraft MC = Minecraft.getInstance();
 
+    public static Onepop INSTANCE;
+
     private final team.stiff.pomelo.EventManager pomeloEventManager = new AnnotatedEventManager();
 
     private TrackerManager trackerManager;
@@ -110,7 +111,6 @@ public class Onepop {
     private ModuleClickGUI moduleClickGUI;
     private ComponentClickGUI componentClickGUI;
 
-    private AccountManagerMotherFrame accountManagerMotherFrame;
     private Wrapper wrapper;
     private RPC discordRPC;
 
@@ -297,6 +297,7 @@ public class Onepop {
     }
 
     public void onClientStarted() {
+        INSTANCE = this;
         Engine.initialize();
 
         this.trackerManager = new TrackerManager();
@@ -334,27 +335,27 @@ public class Onepop {
         });
     }
 
-    public static team.stiff.pomelo.EventManager getPomeloEventManager() { return OnepopFabric.INSTANCE.pomeloEventManager; }
-    public static TrackerManager getTrackerManager() { return OnepopFabric.INSTANCE.trackerManager; }
-    public static ModuleManager getModuleManager() { return OnepopFabric.INSTANCE.moduleManager; }
-    public static EventManager getClientEventManager() { return OnepopFabric.INSTANCE.clientEventManager; }
-    public static CommandManager getCommandManager() { return OnepopFabric.INSTANCE.commandManager; }
-    public static SocialManager getSocialManager() { return OnepopFabric.INSTANCE.socialManager; }
-    public static PresetManager getPresetManager() { return OnepopFabric.INSTANCE.presetManager; }
-    public static ComponentManager getComponentManager() { return OnepopFabric.INSTANCE.componentManager; }
-    public static ModuleClickGUI getModuleClick() { return OnepopFabric.INSTANCE.moduleClickGUI; }
-    public static ComponentClickGUI getComponentClickGUI() { return OnepopFabric.INSTANCE.componentClickGUI; }
-    public static SpammerManager getSpammerManager() { return OnepopFabric.INSTANCE.spammerManager; }
-    public static PlayerServerManager getPlayerServerManager() { return OnepopFabric.INSTANCE.playerServerManager; }
-    public static EntityWorldManager getEntityWorldManager() { return OnepopFabric.INSTANCE.entityWorldManager; }
-    public static HoleManager getHoleManager() { return OnepopFabric.INSTANCE.holeManager; }
-    public static RotationManager getRotationManager() { return OnepopFabric.INSTANCE.rotationManager; }
-    public static BlockManager getBlockManager() { return OnepopFabric.INSTANCE.blockManager; }
-    public static BreakManager getBreakManager() { return OnepopFabric.INSTANCE.breakManager; }
-    public static RPC getRPC() { return OnepopFabric.INSTANCE.discordRPC; }
-    public static HotBarManager getHotBarManager() { return OnepopFabric.INSTANCE.hotBarManager; }
-    public static TPSManager getTPSManager() { return OnepopFabric.INSTANCE.tpsManager; }
-    public static NotificationManager getNotificationManager() { return OnepopFabric.INSTANCE.notificationManager; }
-    public static Wrapper getWrapper() { return OnepopFabric.INSTANCE.wrapper; }
+    public static team.stiff.pomelo.EventManager getPomeloEventManager() { return INSTANCE.pomeloEventManager; }
+    public static TrackerManager getTrackerManager() { return INSTANCE.trackerManager; }
+    public static ModuleManager getModuleManager() { return INSTANCE.moduleManager; }
+    public static EventManager getClientEventManager() { return INSTANCE.clientEventManager; }
+    public static CommandManager getCommandManager() { return INSTANCE.commandManager; }
+    public static SocialManager getSocialManager() { return INSTANCE.socialManager; }
+    public static PresetManager getPresetManager() { return INSTANCE.presetManager; }
+    public static ComponentManager getComponentManager() { return INSTANCE.componentManager; }
+    public static ModuleClickGUI getModuleClick() { return INSTANCE.moduleClickGUI; }
+    public static ComponentClickGUI getComponentClickGUI() { return INSTANCE.componentClickGUI; }
+    public static SpammerManager getSpammerManager() { return INSTANCE.spammerManager; }
+    public static PlayerServerManager getPlayerServerManager() { return INSTANCE.playerServerManager; }
+    public static EntityWorldManager getEntityWorldManager() { return INSTANCE.entityWorldManager; }
+    public static HoleManager getHoleManager() { return INSTANCE.holeManager; }
+    public static RotationManager getRotationManager() { return INSTANCE.rotationManager; }
+    public static BlockManager getBlockManager() { return INSTANCE.blockManager; }
+    public static BreakManager getBreakManager() { return INSTANCE.breakManager; }
+    public static RPC getRPC() { return INSTANCE.discordRPC; }
+    public static HotBarManager getHotBarManager() { return INSTANCE.hotBarManager; }
+    public static TPSManager getTPSManager() { return INSTANCE.tpsManager; }
+    public static NotificationManager getNotificationManager() { return INSTANCE.notificationManager; }
+    public static Wrapper getWrapper() { return INSTANCE.wrapper; }
     public static Minecraft getMinecraft() { return MC; }
 }

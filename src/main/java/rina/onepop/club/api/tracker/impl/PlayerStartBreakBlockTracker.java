@@ -15,7 +15,7 @@ public class PlayerStartBreakBlockTracker extends Tracker {
     private InteractionHand hand;
 
     public PlayerStartBreakBlockTracker(InteractionHand hand, BlockUtil.BlockDamage block) {
-        super("Break Block", new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, block.getPos(), block.getFacing()));
+        super("Break Block", new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, block.getPos(), block.getFacing(), 0));
 
         this.block = block;
         this.hand = hand;

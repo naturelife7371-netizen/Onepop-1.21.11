@@ -22,11 +22,25 @@ public class ModuleRPC extends Module {
 
     @Override
     public void onEnable() {
-        Onepop.getRPC().run();
+        try {
+            if (Onepop.getRPC() != null) {
+                Onepop.getRPC().run();
+            }
+        } catch (Throwable t) {
+            // Discord RPC is optional at runtime; never crash the client/module toggle.
+            t.printStackTrace();
+        }
     }
 
     @Override
     public void onDisable() {
-        Onepop.getRPC().stop();
+        try {
+            if (Onepop.getRPC() != null) {
+                Onepop.getRPC().stop();
+            }
+        } catch (Throwable t) {
+            // Discord RPC is optional at runtime; never crash the client/module toggle.
+            t.printStackTrace();
+        }
     }
 }

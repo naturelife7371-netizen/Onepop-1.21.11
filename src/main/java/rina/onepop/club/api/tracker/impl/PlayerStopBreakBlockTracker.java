@@ -12,7 +12,7 @@ public class PlayerStopBreakBlockTracker extends Tracker {
     private BlockUtil.BlockDamage block;
 
     public PlayerStopBreakBlockTracker(BlockUtil.BlockDamage block) {
-            super("Break Block", new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, block.getPos(), block.getFacing()));
+            super("Break Block", new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, block.getPos(), block.getFacing(), 0));
 
         this.block = block;
     }
