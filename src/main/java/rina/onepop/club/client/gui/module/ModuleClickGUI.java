@@ -31,6 +31,8 @@ public class ModuleClickGUI extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        net.minecraft.client.gui.Font f = this.font != null ? this.font : Minecraft.getInstance().font;
+        if (f == null) return;
         g.fill(0, 0, this.width, this.height, 0x88000000);
 
         long handle = Minecraft.getInstance().getWindow().handle();
@@ -47,7 +49,7 @@ public class ModuleClickGUI extends Screen {
             int y = 10 - scroll;
             int w = 110;
             g.fill(x, y, x + w, y + 14, 0xCC7A00AA);
-            g.drawString(this.font, cat.name() + (open[ci] ? " -" : " +"), x + 4, y + 3, 0xFFFFFFFF, false);
+            g.drawString(f, cat.name() + (open[ci] ? " -" : " +"), x + 4, y + 3, 0xFFFFFFFF, false);
             if ((clickL || clickR) && mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 14) {
                 open[ci] = !open[ci];
                 clickL = false; clickR = false;
@@ -61,7 +63,7 @@ public class ModuleClickGUI extends Screen {
                     g.fill(x, y, x + w, y + 12, bg);
                     String name = m.getTag();
                     if (name == null || name.isEmpty()) name = m.getName();
-                    g.drawString(this.font, name, x + 4, y + 2, 0xFFFFFFFF, false);
+                    g.drawString(f, name, x + 4, y + 2, 0xFFFFFFFF, false);
                     if (clickL && mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 12) {
                         m.toggle();
                         clickL = false;
@@ -74,7 +76,7 @@ public class ModuleClickGUI extends Screen {
                 // keep simple; categories will fit most screens
             }
         }
-        g.drawString(this.font, "Left click: toggle module | Click header: collapse | ESC: close", 10, this.height - 12, 0xFFCCCCCC, false);
+        g.drawString(f, "Left click: toggle module | Click header: collapse | ESC: close", 10, this.height - 12, 0xFFCCCCCC, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
