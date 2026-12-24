@@ -229,7 +229,9 @@ public class Module implements ISLClass {
             ChatUtil.refreshPrint(ChatFormatting.GRAY + this.name + " " + ChatFormatting.GREEN + "Enabled");
         }
 
-        this.onEnable();
+        try {
+            this.onEnable();
+        } catch (Throwable ignored) {}
 
         Onepop.getPomeloEventManager().addEventListener(this);
     }
@@ -241,7 +243,9 @@ public class Module implements ISLClass {
             ChatUtil.refreshPrint(ChatFormatting.GRAY + this.name + " " + ChatFormatting.RED + "Disabled");
         }
 
-        this.onDisable();
+        try {
+            this.onDisable();
+        } catch (Throwable ignored) {}
 
         Onepop.getPomeloEventManager().removeEventListener(this);
     }
