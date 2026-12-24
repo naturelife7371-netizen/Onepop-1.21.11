@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 public class TurokDisplay {
     private Minecraft mc;
 
-    private int scaleFactor;
+    private int scaleFactor = 1;
     private float partialTicks;
 
     public TurokDisplay(Minecraft mc) {
@@ -17,20 +17,24 @@ public class TurokDisplay {
         this.onUpdate();
     }
 
+    private boolean hasWindow() {
+        return this.mc != null && this.mc.getWindow() != null;
+    }
+
     public int getWidth() {
-        return this.mc.getWindow().getWidth();
+        return hasWindow() ? this.mc.getWindow().getWidth() : 854;
     }
 
     public int getHeight() {
-        return this.mc.getWindow().getHeight();
+        return hasWindow() ? this.mc.getWindow().getHeight() : 480;
     }
 
     public int getScaledWidth() {
-        return this.mc.getWindow().getGuiScaledWidth();
+        return hasWindow() ? this.mc.getWindow().getGuiScaledWidth() : 427;
     }
 
     public int getScaledHeight() {
-        return this.mc.getWindow().getGuiScaledHeight();
+        return hasWindow() ? this.mc.getWindow().getGuiScaledHeight() : 240;
     }
 
     public int getScaleFactor() {
@@ -46,6 +50,10 @@ public class TurokDisplay {
     }
 
     protected void onUpdate() {
+        if (!hasWindow()) {
+            this.scaleFactor = 1;
+            return;
+        }
         this.scaleFactor = Math.max(1, (int) this.mc.getWindow().getGuiScale());
     }
 }

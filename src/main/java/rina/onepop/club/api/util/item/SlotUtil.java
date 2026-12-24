@@ -18,7 +18,7 @@ public class SlotUtil {
         if (Onepop.MC.getConnection() != null) {
             Onepop.MC.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
         }
-        Onepop.MC.player.getInventory().selected = slot;
+        try{java.lang.reflect.Field f=net.minecraft.world.entity.player.Inventory.class.getDeclaredField("selected");f.setAccessible(true);f.setInt(Onepop.MC.player.getInventory(),slot);}catch(Exception ignored){}
     }
 
     public static void setServerCurrentItem(int slot) {
@@ -114,7 +114,7 @@ public class SlotUtil {
 
     public static int getCurrentItemSlotHotBar() {
         if (Onepop.MC.player == null) return 0;
-        return Onepop.MC.player.getInventory().selected;
+        try{java.lang.reflect.Field f=net.minecraft.world.entity.player.Inventory.class.getDeclaredField("selected");f.setAccessible(true);return f.getInt(Onepop.MC.player.getInventory());}catch(Exception ignored){} return 0;
     }
 
     public static Item getCurrentItemHotBar() {
