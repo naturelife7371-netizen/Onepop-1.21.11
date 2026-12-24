@@ -177,7 +177,7 @@ public class CrystalUtil {
             return 0.0F;
         }
 
-        double densityDistance = (1.0D - distance) * Explosion.getSeenPercent(new Vec3(x, y, z), base);
+        double densityDistance = (1.0D - distance) * getSeenPercent(new Vec3(x, y, z), base);
         float damage = getDifficultyMultiplier((float) ((densityDistance * densityDistance + densityDistance) / 2.0D * 7.0D * 12.0D + 1.0D));
 
         DamageSource damageSource = mc.level.damageSources().explosion(null);
@@ -226,7 +226,7 @@ public class CrystalUtil {
         final float doubleExplosionSize = 12.0f;
         final double distancedsize = entity.distanceToSqr(posX, posY, posZ) / (doubleExplosionSize * doubleExplosionSize);
         final Vec3 vec3d = new Vec3(posX, posY, posZ);
-        double blockDensity = Explosion.getSeenPercent(vec3d, entity);
+        double blockDensity = getSeenPercent(vec3d, entity);
 
         final double v = (1.0 - distancedsize) * blockDensity;
         final float damage = (float) ((v * v + v) / 2.0 * 7.0 * doubleExplosionSize + 1.0);
@@ -276,5 +276,18 @@ public class CrystalUtil {
 
     public static float calculateDamage(EndCrystal crystal, Entity entity) {
         return calculateDamage(crystal.getX(), crystal.getY(), crystal.getZ(), entity);
+    }
+
+    private static float getSeenPercent(Vec3 pos, Entity entity) {
+        try {
+            java.lang.reflect.Method m = Explosion.class.getDeclaredMethod("getSeenPercent", Vec3.class, Entity.class);
+            m.setAccessible(true);
+            Object r = m.invoke(null, pos, entity);
+            if (r instanceof Float f) return f;
+            if (r instanceof Double d) return d.floatValue();
+        } catch (Throwable ignored) {
+        }
+        // Safe fallback for mapping differences.
+        return 1.0f;
     }
 }

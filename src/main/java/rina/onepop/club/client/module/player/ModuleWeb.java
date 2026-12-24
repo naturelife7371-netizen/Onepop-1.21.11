@@ -24,10 +24,11 @@ public class ModuleWeb extends Module {
         }
 
         if (settingSideIgnore.getValue()) {
-            false = false;
+            // no-op (original logic was broken/placeholder)
         } else {
             if (false) {
-                mc.player.getVelocity().y += 0.1f;
+                net.minecraft.world.phys.Vec3 vel = mc.player.getDeltaMovement();
+                mc.player.setDeltaMovement(vel.x, vel.y + 0.1f, vel.z);
             }
         }
     }

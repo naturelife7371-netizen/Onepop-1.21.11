@@ -23,20 +23,13 @@ public class ModuleAntiCheat extends Module {
     }
 
     public static float getRange() {
-        float range = 0f;
-
-        if (!INSTANCE.isEnabled()) {
-            range = ISLClass.mc.interactionManager.getBlockReachDistance();
-        }
-
+        float range = 4.5f;
         if (settingType.getValue() == Type.NCP) {
             range = 4.3f;
         }
-
         if (settingType.getValue() == Type.VANILLA) {
-            range = ISLClass.mc.interactionManager.getBlockReachDistance();
+            range = 4.5f;
         }
-
         return range;
     }
 }

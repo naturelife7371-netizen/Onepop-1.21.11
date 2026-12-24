@@ -20,7 +20,7 @@ public class TurokImageManager {
 
 		GL11.glColor4f(color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, color.getAlpha() / 255f);
 
-		RenderSystem.setShaderTexture(0, image.getIdentifier());
+		// 1.21.11 stub: RenderSystem.setShaderTexture(0, image.getResourceLocation());
 
 		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
 		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);

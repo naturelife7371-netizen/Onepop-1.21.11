@@ -527,7 +527,7 @@ public class ImperadorEntryBox extends Widget {
                         break;
                     }
 
-                    case GLFW.GLFW_KEY_RETURN: {
+                    case GLFW.GLFW_KEY_ENTER: {
                         this.setFocused(false);
 
                         break;
@@ -545,7 +545,7 @@ public class ImperadorEntryBox extends Widget {
                         break;
                     }
 
-                    case GLFW.GLFW_KEY_BACK: {
+                    case GLFW.GLFW_KEY_BACKSPACE: {
                         if (this.getIndexA() != this.getIndexB()) {
                             String affectedBySubString = cache.substring(0, this.indexA) + cache.substring(this.indexB, this.text.length());;
 
@@ -559,7 +559,7 @@ public class ImperadorEntryBox extends Widget {
                         String memory;
                         int skip = 0;
 
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_RCONTROL) || KeyUtil.isKeyDown(GLFW.GLFW_KEY_LCONTROL)) {
+                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_RIGHT_CONTROL) || KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL)) {
                             memory = cache.substring(0, this.indexA);
 
                             if (memory.length() != 0) {
@@ -621,7 +621,7 @@ public class ImperadorEntryBox extends Widget {
                         String memory = cache.substring(this.indexA, this.text.length());
 
                         if (memory.length() != 0) {
-                            if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LCONTROL) || KeyUtil.isKeyDown(GLFW.GLFW_KEY_RCONTROL)) {
+                            if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL) || KeyUtil.isKeyDown(GLFW.GLFW_KEY_RIGHT_CONTROL)) {
                                 int i = 0;
 
                                 boolean foundFirstSpace = false;
@@ -659,7 +659,7 @@ public class ImperadorEntryBox extends Widget {
                     }
 
                     default: {
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LCONTROL) || KeyUtil.isKeyDown(GLFW.GLFW_KEY_RCONTROL)) {
+                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL) || KeyUtil.isKeyDown(GLFW.GLFW_KEY_RIGHT_CONTROL)) {
                             if (key == GLFW.GLFW_KEY_A) {
                                 this.setIndexA(0);
                                 this.setIndexB(cache.length());
@@ -698,7 +698,7 @@ public class ImperadorEntryBox extends Widget {
                             break;
                         }
 
-                        if (SharedConstants.isAllowedChatCharacter(character)) {
+                        if ((character >= 32 && character != 127)) {
                             if (this.getIndexA() != this.getIndexB()) {
                                 cache = cache.substring(0, this.indexA) + cache.substring(this.indexB, cache.length());
 
@@ -820,7 +820,7 @@ public class ImperadorEntryBox extends Widget {
         }
 
         if (flag) {
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            /*glEnable*/
         }
 
         if (!this.isFocused()) {
@@ -878,7 +878,7 @@ public class ImperadorEntryBox extends Widget {
         }
 
         if (flag) {
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            /*glDisable*/
         }
     }
 

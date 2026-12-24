@@ -442,7 +442,7 @@ public class Component {
     public void onRender() {
         float partialTicks = 0.0f;
         try {
-            partialTicks = mc.getTimer().getGameTimeDeltaPartialTick(true);
+            partialTicks = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         } catch (Throwable ignored) {
         }
 

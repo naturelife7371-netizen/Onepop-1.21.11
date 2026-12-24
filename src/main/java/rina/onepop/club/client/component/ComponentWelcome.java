@@ -29,7 +29,12 @@ public class ComponentWelcome extends Component {
 
     @Override
     public void onRender(float partialTicks) {
-        String welcomes = "Welcome to" + ChatFormatting.GOLD + " 1pop" + ChatFormatting.RESET + " " + mc.player.getName() + " " + ((this.settingCustom.getValue() && this.userWelcomeMap.get(mc.player.getName().toUpperCase()) != null) ? this.userWelcomeMap.get(mc.player.getName().toUpperCase()) : "");
+        if (mc.player == null) {
+            return;
+        }
+
+        String playerName = mc.player.getName().getString();
+        String welcomes = "Welcome to" + ChatFormatting.GOLD + " 1pop" + ChatFormatting.RESET + " " + playerName + " " + ((this.settingCustom.getValue() && this.userWelcomeMap.get(playerName.toUpperCase()) != null) ? this.userWelcomeMap.get(playerName.toUpperCase()) : "");
 
         this.render(welcomes, 0, 0);
 

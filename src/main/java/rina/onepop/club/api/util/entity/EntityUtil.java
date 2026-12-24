@@ -8,7 +8,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SkullBlock;
@@ -44,7 +44,7 @@ public class EntityUtil {
     }
 
     public static boolean heldSword(final Player player) {
-        return player != null && (player.getOffhandItem().getItem() instanceof SwordItem || player.getMainHandItem().getItem() instanceof SwordItem);
+        return player != null && (rina.onepop.club.api.util.item.ItemUtil.isSword(player.getOffhandItem().getItem()) || rina.onepop.club.api.util.item.ItemUtil.isSword(player.getMainHandItem().getItem()));
     }
 
     public static double getDistance(final Entity entity) {
@@ -102,9 +102,12 @@ public class EntityUtil {
     }
 
     public static boolean isPlayerNaked(Player entityPlayer) {
-        for (ItemStack stack : entityPlayer.getArmorSlots()) {
-            if (stack != null && !stack.isEmpty() && stack.getItem() != Items.AIR) {
-                return false;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+                ItemStack stack = entityPlayer.getItemBySlot(slot);
+                if (stack != null && !stack.isEmpty() && stack.getItem() != Items.AIR) {
+                    return false;
+                }
             }
         }
         return true;

@@ -8,10 +8,10 @@ import net.minecraft.client.gui.screens.Screen;
  * @author SrRina
  * @since 07/06/2021 at 20:58
  **/
-public class DisplayScreenEvent extends Event {
+public class DisplayGuiScreenEvent extends Event {
     private Screen guiScreen;
 
-    public DisplayScreenEvent(final Screen guiScreen) {
+    public DisplayGuiScreenEvent(final Screen guiScreen) {
         super(EventStage.POST);
 
         this.guiScreen = guiScreen;

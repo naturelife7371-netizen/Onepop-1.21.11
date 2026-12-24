@@ -8,8 +8,8 @@ import net.minecraft.client.multiplayer.PlayerInfo;
  **/
 public class ServerUtil {
     public static int getPing(PlayerInfo player) {
-        boolean flag = player.getResponseTime() < 0;
+        boolean flag = player.getLatency() < 0;
 
-        return flag ? -1 : player.getResponseTime();
+        return flag ? -1 : player.getLatency();
     }
 }

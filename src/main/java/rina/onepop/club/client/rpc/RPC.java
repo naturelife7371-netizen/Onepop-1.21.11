@@ -51,7 +51,7 @@ public class RPC {
 
         this.discordRPC.Discord_Initialize("519692561443717130", handler_, true, "");
 
-        this.discordPresence.largeImageComponent = "1pop" + " " + Onepop.VERSION;
+        // this.discordPresence.largeImageText = "1pop" + " " + Onepop.VERSION;
         this.discordPresence.largeImageKey  = "discord";
 
         new Thread(() -> {

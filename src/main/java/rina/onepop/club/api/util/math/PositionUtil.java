@@ -14,7 +14,7 @@ import rina.onepop.club.api.util.network.PacketUtil;
 public class PositionUtil {
     public static void setPosition(double x, double y, double z) {
         boolean onGround = Onepop.MC.player != null && Onepop.MC.player.onGround();
-        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y, z, onGround));
+        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y, z, onGround, false));
         if (Onepop.MC.player != null) {
             Onepop.MC.player.setPos(x, y, z);
         }

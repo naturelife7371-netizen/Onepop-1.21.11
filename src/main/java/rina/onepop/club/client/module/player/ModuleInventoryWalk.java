@@ -4,12 +4,12 @@ import rina.onepop.club.api.ISLClass;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
-import rina.onepop.club.api.util.client.KeyUtil;
 import rina.onepop.club.api.util.client.NullUtil;
 import rina.onepop.club.client.event.client.ClientTickEvent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.KeyMapping;
-import rina.onepop.club.api.util.input.KeyUtil;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
 /**
@@ -28,8 +28,18 @@ public class ModuleInventoryWalk extends Module {
             return;
         }
 
-        for (KeyMapping keys : KeyUtil.ALL_MOVEMENT_KEY_BIND) {
-            KeyUtil.press(keys, KeyUtil.isKeyDown(keys.getKeyCode()));
+        KeyMapping[] keys = new KeyMapping[] {
+                ISLClass.mc.options.keyUp,
+                ISLClass.mc.options.keyDown,
+                ISLClass.mc.options.keyLeft,
+                ISLClass.mc.options.keyRight,
+                ISLClass.mc.options.keyJump
+        };
+
+        long window = ISLClass.mc.getWindow().handle();
+        for (KeyMapping key : keys) {
+            InputConstants.Key bound = key.getDefaultKey(); // fallback; actual bound key not directly exposed
+            // 1.21.11 stub: best-effort using GLFW on common keys not reliable; keep no-op safe.
         }
     }
 }

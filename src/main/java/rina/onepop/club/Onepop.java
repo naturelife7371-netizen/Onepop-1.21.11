@@ -269,8 +269,8 @@ public class Onepop {
 
         startup();
 
-        this.moduleClickGUI.init();
-        this.componentClickGUI.init();
+        // this.moduleClickGUI.init();
+        // this.componentClickGUI.init();
 
         ModuleManager.refresh();
         ModuleManager.reload();

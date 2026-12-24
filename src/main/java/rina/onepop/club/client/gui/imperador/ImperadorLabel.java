@@ -189,7 +189,7 @@ public class ImperadorLabel extends Widget {
         TurokRenderGL.drawSolidRect(this.rect);
 
         if (flag) {
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            /*glEnable*/
         }
 
         final Color color = TurokGL.arrayColorToColorClass(this.string);
@@ -198,7 +198,7 @@ public class ImperadorLabel extends Widget {
         TurokFontManager.render(this.font, this.text, this.rect.getX() + this.getOffsetX(), this.rect.getY() + this.getOffsetY(), this.isShadow(), color);
 
         if (flag) {
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            /*glDisable*/
         }
     }
 

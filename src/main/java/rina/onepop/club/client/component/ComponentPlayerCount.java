@@ -12,9 +12,13 @@ public class ComponentPlayerCount extends Component {
 
     @Override
     public void onRender(float partialTicks) {
-        String players = "Players " + ChatFormatting.WHITE + mc.player.connection.getPlayerInfoMap().size();;
+        if (mc.player == null || mc.getConnection() == null) {
+            return;
+        }
 
-        render(players,0,0);
+        String players = "Players " + ChatFormatting.WHITE + mc.getConnection().getOnlinePlayers().size();
+
+        render(players, 0, 0);
 
         this.rect.setHeight(getStringHeight(players));
         this.rect.setWidth(getStringWidth(players));

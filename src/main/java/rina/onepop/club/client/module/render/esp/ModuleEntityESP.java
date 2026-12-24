@@ -2,8 +2,8 @@ package rina.onepop.club.client.module.render.esp;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-import net.minecraft.world.entity.monster.EntityMob;
-import net.minecraft.world.entity.animal.EntityAnimal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.animal.Animal;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
@@ -64,11 +64,11 @@ public class ModuleEntityESP extends Module {
             return settingEnderCrystal;
         }
 
-        if (entity instanceof EntityMob && settingMobs.getValue()) {
+        if (entity instanceof Monster && settingMobs.getValue()) {
             return settingMobs;
         }
 
-        if (entity instanceof EntityAnimal && settingAnimals.getValue()) {
+        if (entity instanceof Animal && settingAnimals.getValue()) {
             return settingAnimals;
         }
 

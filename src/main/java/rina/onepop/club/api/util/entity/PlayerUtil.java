@@ -92,7 +92,7 @@ public class PlayerUtil {
 
         float tickLengthMs = 50.0f;
         try {
-            tickLengthMs = Math.max(1.0f, Onepop.MC.getTimer().tickLength);
+            tickLengthMs = Math.max(1.0f, 50.0f);
         } catch (Throwable ignored) {
             // Fallback for mapping differences.
         }

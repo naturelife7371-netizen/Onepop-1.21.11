@@ -67,7 +67,7 @@ public class BlockUtil {
             Blocks.HOPPER,
             Blocks.DROPPER,
             Blocks.DISPENSER,
-            Blocks.TRAPDOOR,
+            Blocks.OAK_TRAPDOOR,
             Blocks.ENCHANTING_TABLE
     );
 
@@ -152,7 +152,7 @@ public class BlockUtil {
             boolean newerVersion = settingNewerVersionAC.getValue();
 
             for (Direction faces : MASK_FACING_HOLE) {
-                final BlockPos offset = position.offset(faces);
+                final BlockPos offset = position.relative(faces);
 
                 if ((!isSafeOrUnsafeExcludingEntity(offset, new BlockPos(0, -1, 0)) || !isAir(offset)) && !found) {
                     continue;
@@ -199,7 +199,7 @@ public class BlockUtil {
     }
 
     public static boolean isSafeOrUnsafeExcludingEntityByFacing(BlockPos position, Direction add) {
-        final Block block = getBlock(position.offset(add));
+        final Block block = getBlock(position.relative(add));
 
         return block == Blocks.OBSIDIAN || block == Blocks.BEDROCK || block == Blocks.ENDER_CHEST;
     }
@@ -211,7 +211,7 @@ public class BlockUtil {
     }
 
     public static boolean isSafeOrUnsafeExcludingEntitySpecifyBlockByFacing(BlockPos position, Direction face, Block blockClass) {
-        final Block block = getBlock(position.offset(face));
+        final Block block = getBlock(position.relative(face));
 
         return block == blockClass;
     }
@@ -234,7 +234,7 @@ public class BlockUtil {
         boolean yes = false;
 
         for (Direction faces : Direction.values()) {
-            BlockPos offset = position.offset(faces);
+            BlockPos offset = position.relative(faces);
 
             if (!isAir(offset)) {
                 yes = true;
@@ -249,20 +249,40 @@ public class BlockUtil {
     public static boolean isReplaceableAndNotLiquid(BlockPos pos) {
         final BlockState state = getState(pos);
 
-        return state.canBeReplaced() && state.getFluidState().isEmpty();
+        return canBeReplaced(state, pos) && state.getFluidState().isEmpty();
     }
 
     public static boolean isReplaceable(BlockPos pos) {
         final BlockState state = getState(pos);
 
-        return state.canBeReplaced();
+        return canBeReplaced(state, pos);
+    }
+
+    private static boolean canBeReplaced(BlockState state, BlockPos pos) {
+        if (state.isAir()) return true;
+        try {
+            if (Onepop.MC.level != null) {
+                net.minecraft.world.item.context.BlockPlaceContext ctx =
+                        new net.minecraft.world.item.context.DirectionalPlaceContext(
+                                Onepop.MC.level, pos, Direction.DOWN, net.minecraft.world.item.ItemStack.EMPTY, Direction.UP);
+                return state.canBeReplaced(ctx);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            java.lang.reflect.Method m = state.getClass().getMethod("canBeReplaced");
+            Object r = m.invoke(state);
+            return r instanceof Boolean b && b;
+        } catch (Throwable ignored) {
+        }
+        return REPLACEABLE_BLOCKS.contains(state.getBlock()) || !state.getFluidState().isEmpty();
     }
 
     public static boolean isPlaceableExcludingEntity(BlockPos position) {
         boolean yes = false;
 
         for (Direction faces : Direction.values()) {
-            BlockPos offset = position.offset(faces);
+            BlockPos offset = position.relative(faces);
 
             if (!isAir(offset) && !BLACK_LIST.contains(getBlock(offset))) {
                 yes = true;
@@ -278,7 +298,7 @@ public class BlockUtil {
         boolean yes = false;
 
         for (Direction faces : Direction.values()) {
-            BlockPos offset = position.offset(faces);
+            BlockPos offset = position.relative(faces);
 
             if (!isAir(offset)) {
                 yes = true;
@@ -294,7 +314,7 @@ public class BlockUtil {
         boolean yes = false;
 
         for (Direction faces : Direction.values()) {
-            BlockPos offset = position.offset(faces);
+            BlockPos offset = position.relative(faces);
 
             if (!isAir(offset) && !BLACK_LIST.contains(getBlock(offset))) {
                 yes = true;
@@ -310,7 +330,7 @@ public class BlockUtil {
         boolean yes = false;
 
         for (Direction faces : mask) {
-            BlockPos offset = position.offset(faces);
+            BlockPos offset = position.relative(faces);
 
             if (!isAir(offset)) {
                 yes = true;
@@ -342,7 +362,7 @@ public class BlockUtil {
         boolean yes = false;
 
         for (Direction faces : mask) {
-            BlockPos offset = position.offset(faces);
+            BlockPos offset = position.relative(faces);
 
             if (!isAir(offset)) {
                 yes = true;
@@ -408,7 +428,7 @@ public class BlockUtil {
         final Block blockMain = getBlock(pos);
         final Block blockMainUp = getBlock(pos.above());
 
-        final boolean bed = blockMainUp == Blocks.BED;
+        final boolean bed = blockMainUp == Blocks.RED_BED;
 
         if ((blockMainUp != Blocks.AIR && !bed) || isReplaceable(pos) || isReplaceable(pos.above()) || BLACK_LIST.contains(blockMain) || BLACK_LIST.contains(blockMainUp)) {
             return null;
@@ -421,12 +441,12 @@ public class BlockUtil {
                 continue;
             }
 
-            final BlockPos offset = pos.offset(faces);
+            final BlockPos offset = pos.relative(faces);
 
             final Block blockOffset = getBlock(offset);
             final Block blockOffsetUp = getBlock(offset.above());
 
-            if (blockOffsetUp == Blocks.BED && bed) {
+            if (blockOffsetUp == Blocks.RED_BED && bed) {
                 return faces;
             }
 
@@ -438,7 +458,7 @@ public class BlockUtil {
                 continue;
             }
 
-            if (((blockOffset == Blocks.AIR || blockOffset == Blocks.BED) && !airPlace) || isReplaceable(offset)) {
+            if (((blockOffset == Blocks.AIR || blockOffset == Blocks.RED_BED) && !airPlace) || isReplaceable(offset)) {
                 continue;
             }
 
@@ -467,7 +487,7 @@ public class BlockUtil {
     public static boolean isAir(BlockPos pos) {
         BlockState state = Onepop.MC.level.getBlockState(pos);
 
-        return state.isAir() || state.canBeReplaced();
+        return state.isAir() || canBeReplaced(state, pos);
     }
 
     public static boolean isUnbreakable(BlockPos pos) {
@@ -516,7 +536,7 @@ public class BlockUtil {
                 continue;
             }
 
-            final BlockPos offset = position.offset(faces);
+            final BlockPos offset = position.relative(faces);
 
             if (BlockUtil.isAir(offset)) {
                 continue;

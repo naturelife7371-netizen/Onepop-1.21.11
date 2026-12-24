@@ -11,6 +11,6 @@ public class PlayerInventoryUtil {
         if (Onepop.MC.player == null) {
             return;
         }
-        Onepop.MC.player.getInventory().selected = slotIn;
+        Onepop.MC.player.getInventory().setSelectedSlot(slotIn);
     }
 }

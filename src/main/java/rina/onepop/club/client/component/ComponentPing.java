@@ -31,7 +31,10 @@ public class ComponentPing extends Component {
         String ping = "?";
 
         try {
-            ping = "" + mc.getConnection().getPlayerInfo(mc.player.getUniqueID()).getResponseTime();
+            if (mc.getConnection() == null || mc.player == null) {
+                return "?";
+            }
+            ping = "" + mc.getConnection().getPlayerInfo(mc.player.getUUID()).getLatency();
         } catch (Exception e) {
             return "?";
         }

@@ -5,7 +5,6 @@
   "mixins": [
     "MixinMinecraft",
     "MixinWorld",
-    "entity.MixinAbstractHorse",
     "entity.MixinEntity",
     "entity.MixinEntityLivingBase",
     "entity.MixinEntityPlayerSP",
@@ -26,5 +25,7 @@
   "client": [
     "MixinLayerBipedArmor"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

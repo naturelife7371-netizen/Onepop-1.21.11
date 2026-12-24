@@ -9,14 +9,14 @@ public class KeyUtil {
         if (key == -1) return false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.getWindow() == null) return false;
-        return InputConstants.isKeyDown(mc.getWindow().getWindow(), key);
+        return InputConstants.isKeyDown(mc.getWindow(), key);
     }
 
     public static boolean isMouseDown(int button) {
         if (button < 0) return false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.getWindow() == null) return false;
-        return GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), button) == GLFW.GLFW_PRESS;
+        return GLFW.glfwGetMouseButton(mc.getWindow().handle(), button) == GLFW.GLFW_PRESS;
     }
 
     public static String getKeyName(int key) {

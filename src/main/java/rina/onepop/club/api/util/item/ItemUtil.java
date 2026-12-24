@@ -2,7 +2,6 @@ package rina.onepop.club.api.util.item;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -55,14 +54,32 @@ public class ItemUtil {
         return contains;
     }
 
+    public static boolean isArmor(Item item) {
+        if (item == null) return false;
+        return contains(ALL_HELMETS, item) || contains(ALL_CHEST_PLATES, item) || contains(ALL_LEGGINGS, item) || contains(ALL_BOOTS, item)
+                || item == Items.TURTLE_HELMET || item == Items.NETHERITE_HELMET || item == Items.NETHERITE_CHESTPLATE
+                || item == Items.NETHERITE_LEGGINGS || item == Items.NETHERITE_BOOTS;
+    }
+
+    public static boolean isSword(Item item) {
+        if (item == null) return false;
+        String n = item.toString().toLowerCase();
+        return n.contains("sword");
+    }
+
     public static float getArmorLevel(ItemStack firstArmor) {
-        if (firstArmor == null || firstArmor.isEmpty() || !(firstArmor.getItem() instanceof ArmorItem armor)) {
+        if (firstArmor == null || firstArmor.isEmpty() || !isArmor(firstArmor.getItem())) {
             return 0.0f;
         }
 
-        float k = armor.getDefense();
-        int l = 0;
+        float k = 0.0f;
+        Item item = firstArmor.getItem();
+        if (contains(ALL_HELMETS, item) || item == Items.TURTLE_HELMET || item == Items.NETHERITE_HELMET) k = 3.0f;
+        else if (contains(ALL_CHEST_PLATES, item) || item == Items.NETHERITE_CHESTPLATE) k = 8.0f;
+        else if (contains(ALL_LEGGINGS, item) || item == Items.NETHERITE_LEGGINGS) k = 6.0f;
+        else if (contains(ALL_BOOTS, item) || item == Items.NETHERITE_BOOTS) k = 3.0f;
 
+        int l = 0;
         try {
             if (rina.onepop.club.Onepop.MC.level != null) {
                 var registry = rina.onepop.club.Onepop.MC.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);

@@ -4,6 +4,8 @@ import rina.onepop.club.Onepop;
 import rina.onepop.club.api.tracker.Tracker;
 import rina.onepop.club.api.util.network.PacketUtil;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
@@ -22,7 +24,8 @@ public class RightMouseClickOnBlockTracker extends Tracker {
     private float facingZ;
 
     public RightMouseClickOnBlockTracker(BlockPos pos, Direction facing, InteractionHand hand, float facingX, float facingY, float facingZ) {
-        super("Right Mouse Click On Block Tracker", new ServerboundMovePlayerPacketTryUseItemOnBlock(pos, facing, hand == null ? InteractionHand.MAIN_HAND : hand, facingX, facingY, facingZ));
+        super("Right Mouse Click On Block Tracker", new ServerboundUseItemOnPacket(hand == null ? InteractionHand.MAIN_HAND : hand,
+                new BlockHitResult(new Vec3(facingX, facingY, facingZ), facing, pos, false), 0));
 
         this.pos = pos;
         this.facing = facing;
@@ -84,7 +87,7 @@ public class RightMouseClickOnBlockTracker extends Tracker {
     @Override
     public void onPre() {
         if (this.hand != null) {
-            Onepop.MC.player.swingArm(this.hand);
+            Onepop.MC.player.swing(this.hand);
         }
     }
 

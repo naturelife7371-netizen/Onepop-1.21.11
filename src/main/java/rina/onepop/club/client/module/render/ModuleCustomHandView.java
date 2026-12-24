@@ -1,14 +1,10 @@
 package rina.onepop.club.client.module.render;
 
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.UseAnim;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueBoolean;
 import rina.onepop.club.api.setting.value.ValueNumber;
-import rina.onepop.club.client.event.render.EnumHandSideEvent;
-import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
 /**
  * @author SrRina
@@ -41,8 +37,6 @@ public class ModuleCustomHandView extends Module {
 
     public static ValueNumber settingScaleLeft = new ValueNumber("Scale Left", "ScaleLeft", "Changes the scale.", 10, 0, 50);
 
-    private boolean isUsingAnItem;
-
     @Override
     public void onSetting() {
         settingRightX.setEnabled(settingRight.getValue());
@@ -60,58 +54,5 @@ public class ModuleCustomHandView extends Module {
         settingLeftPitch.setEnabled(settingLeft.getValue());
         settingLeftRoll.setEnabled(settingLeft.getValue());
         settingScaleLeft.setEnabled(settingLeft.getValue());
-    }
-
-    @Listener
-    public void onEnumHandSideEvent(EnumHandSideEvent event) {
-        final boolean useDown = mc.options != null && mc.options.keyUse.isDown();
-        final UseAnim mainUse = mc.player.getMainHandItem().getUseAnimation();
-        this.isUsingAnItem = settingUsingItemAnimation.getValue() && useDown && (mainUse == UseAnim.EAT || mainUse == UseAnim.DRINK);
-
-        final InteractionHand activeHand = mc.player.getUsedItemHand();
-
-        float rotateLeftYaw = this.isUsingAnItem && activeHand == InteractionHand.OFF_HAND ? 0f : settingLeftYaw.getValue().floatValue();
-        float rotateLeftPitch = this.isUsingAnItem && activeHand == InteractionHand.OFF_HAND ? 0f : settingLeftPitch.getValue().floatValue();
-        float rotateLeftRoll = this.isUsingAnItem && activeHand == InteractionHand.OFF_HAND ? 0f : settingLeftRoll.getValue().floatValue();
-
-        float translateLeftX = this.isUsingAnItem && activeHand == InteractionHand.OFF_HAND ? 0f : settingLeftX.getValue().floatValue() / 100;
-        float translateLeftY = this.isUsingAnItem && activeHand == InteractionHand.OFF_HAND ? 0f : settingLeftY.getValue().floatValue() / 100;
-        float translateLeftZ = this.isUsingAnItem && activeHand == InteractionHand.OFF_HAND ? 0f : settingLeftZ.getValue().floatValue() / 100;
-
-        float rotateRightYaw = this.isUsingAnItem && activeHand == InteractionHand.MAIN_HAND ? 0f : settingRightYaw.getValue().floatValue();
-        float rotateRightPitch = this.isUsingAnItem && activeHand == InteractionHand.MAIN_HAND ? 0f : settingRightPitch.getValue().floatValue();
-        float rotateRightRoll = this.isUsingAnItem && activeHand == InteractionHand.MAIN_HAND ? 0f : settingRightRoll.getValue().floatValue();
-
-        float translateRightX = this.isUsingAnItem && activeHand == InteractionHand.MAIN_HAND ? 0f : settingRightX.getValue().floatValue() / 100;
-        float translateRightY = this.isUsingAnItem && activeHand == InteractionHand.MAIN_HAND ? 0f : settingRightY.getValue().floatValue() / 100;
-        float translateRightZ = this.isUsingAnItem && activeHand == InteractionHand.MAIN_HAND ? 0f : settingRightZ.getValue().floatValue() / 100;
-
-        switch (event.getHandSide()) {
-            case LEFT: {
-                if (settingLeft.getValue()) {
-                    TurokGL.translate(translateLeftX, translateLeftY, translateLeftZ);
-                    TurokGL.scale(settingScaleLeft.getValue().floatValue() / 10, settingScaleLeft.getValue().floatValue() / 10, settingScaleLeft.getValue().floatValue() / 10);
-
-                    RenderSystem.rotate(rotateLeftYaw,0,1,0);
-                    RenderSystem.rotate(rotateLeftPitch,1,0,0);
-                    RenderSystem.rotate(rotateLeftRoll,0,0,1);
-                }
-
-                break;
-            }
-
-            case RIGHT: {
-                if (settingRight.getValue()) {
-                    TurokGL.translate(translateRightX, translateRightY, translateRightZ);
-                    TurokGL.scale(settingScaleRight.getValue().floatValue() / 10, settingScaleRight.getValue().floatValue() / 10, settingScaleRight.getValue().floatValue() / 10);
-
-                    RenderSystem.rotate(rotateRightYaw,0,1,0);
-                    RenderSystem.rotate(rotateRightPitch,1,0,0);
-                    RenderSystem.rotate(rotateRightRoll,0,0,1);
-                }
-
-                break;
-            }
-        }
     }
 }

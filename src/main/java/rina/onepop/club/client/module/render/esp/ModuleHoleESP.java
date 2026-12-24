@@ -91,7 +91,7 @@ public class ModuleHoleESP extends Module {
 
         if (holeClass.getDirection() != null) {
             final Direction facing = holeClass.getDirection();
-            final BlockPos extra = hole.offset(facing);
+            final BlockPos extra = hole.relative(facing);
 
             float diffX = extra.getX() - hole.getX();
             float diffZ = extra.getZ() - hole.getZ();
@@ -135,7 +135,7 @@ public class ModuleHoleESP extends Module {
 
         if (holeClass.getDirection() != null) {
             final Direction facing = holeClass.getDirection();
-            final BlockPos extra = hole.offset(facing);
+            final BlockPos extra = hole.relative(facing);
 
             float diffX = extra.getX() - hole.getX();
             float diffZ = extra.getZ() - hole.getZ();

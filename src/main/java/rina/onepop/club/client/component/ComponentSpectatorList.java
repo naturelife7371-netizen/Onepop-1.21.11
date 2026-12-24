@@ -25,16 +25,17 @@ public class ComponentSpectatorList extends Component {
 
     @Override
     public void onRender(float partialTicks) {
-        if (NullUtil.isPlayerWorld()) {
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) {
             return;
         }
 
         if (this.lastTick >= 30) {
             this.clear();
 
-            for (Player entities : mc.world.playerEntities) {
-                if (entities.isSpectator() && mc.player.getDistance(entities) <= settingRange.getValue()) {
-                    this.add(SocialManager.is(entities.getName(), SocialType.FRIEND) ? ChatFormatting.AQUA + entities.getName() : entities.getName());
+            for (Player entities : mc.level.players()) {
+                if (entities.isSpectator() && mc.player.distanceTo(entities) <= settingRange.getValue()) {
+                    String name = entities.getName().getString();
+                    this.add(SocialManager.is(name, SocialType.FRIEND) ? ChatFormatting.AQUA + name : name);
                 }
             }
 
@@ -50,10 +51,14 @@ public class ComponentSpectatorList extends Component {
     }
 
     public void clear() {
-        this.bufferedNamesSpectator = "?";
+        this.bufferedNamesSpectator = "";
     }
 
     public void add(String name) {
-        this.bufferedNamesSpectator = this.bufferedNamesSpectator + ChatFormatting.RESET + "?" + name;
+        if (this.bufferedNamesSpectator == null || this.bufferedNamesSpectator.isEmpty()) {
+            this.bufferedNamesSpectator = name;
+        } else {
+            this.bufferedNamesSpectator = this.bufferedNamesSpectator + ChatFormatting.RESET + ", " + name;
+        }
     }
 }

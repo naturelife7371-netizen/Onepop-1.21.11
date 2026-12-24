@@ -18,13 +18,13 @@ public class PlayerRotationUtil {
 
         boolean flag = Onepop.MC.player != null && Onepop.MC.player.onGround();
 
-        Onepop.MC.player.connection.send(new ServerboundMovePlayerPacket.Rot(yaw, pitch, flag));
+        Onepop.MC.player.connection.send(new ServerboundMovePlayerPacket.Rot(yaw, pitch, flag, false));
     }
 
     public static void spamPacketRotation(float yaw, float pitch) {
         boolean flag = Onepop.MC.player != null && Onepop.MC.player.onGround();
 
-        Onepop.MC.player.connection.send(new ServerboundMovePlayerPacket.Rot(yaw, pitch, flag));
+        Onepop.MC.player.connection.send(new ServerboundMovePlayerPacket.Rot(yaw, pitch, flag, false));
     }
 
     public static void manual(Vec3 vec) {

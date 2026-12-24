@@ -14,16 +14,12 @@ public class Processor {
 
     public void setBuffer() {
         INSTANCE = Tesselator.getInstance();
-
-        this.bufferMemory = INSTANCE.getBuffer();
+        // 1.21+: BufferBuilder is obtained via Tesselator.begin(mode, format).
+        this.bufferMemory = null;
     }
 
     public void unsetBuffer() {
-        if (this.bufferMemory == null) {
-            return;
-        }
-
-        INSTANCE.draw();
+        // no-op (legacy immediate draw removed in 1.21+)
     }
 
     public BufferBuilder work() {

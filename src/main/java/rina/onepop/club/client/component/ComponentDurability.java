@@ -14,12 +14,16 @@ public class ComponentDurability extends Component {
     }
 
     @Override
-    public void onRender() {
-        int d = mc.player.getMainHandItem().getDamage() - mc.player.getMainHandItem().getMaxDamage();
+    public void onRender(float partialTicks) {
+        if (mc.player == null) {
+            return;
+        }
+
+        int d = mc.player.getMainHandItem().getDamageValue() - mc.player.getMainHandItem().getMaxDamage();
 
         String dura = "Durability " + ChatFormatting.WHITE + d;
 
-        render(dura,0,0);
+        render(dura, 0, 0);
 
         this.rect.setWidth(getStringWidth(dura));
         this.rect.setHeight(getStringHeight(dura));

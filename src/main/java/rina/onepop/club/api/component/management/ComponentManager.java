@@ -198,7 +198,7 @@ public class ComponentManager {
     }
 
     public void onCornerDetectorComponentList(float partialTicks) {
-        partialTicks = Onepop.getClientEventManager().getCurrentRender2DPartialTicks();
+        partialTicks = 0f;
 
         TurokDisplay display = new TurokDisplay(Minecraft.getInstance());
 

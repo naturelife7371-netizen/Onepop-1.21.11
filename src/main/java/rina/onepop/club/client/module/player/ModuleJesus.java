@@ -20,7 +20,8 @@ public class ModuleJesus extends Module {
         }
 
         if (mc.player.isInLava() || mc.player.isInWater()) {
-            mc.player.getVelocity().y += 0.1;
+            net.minecraft.world.phys.Vec3 vel = mc.player.getDeltaMovement();
+            mc.player.setDeltaMovement(vel.x, vel.y + 0.1, vel.z);
         }
     }
 }

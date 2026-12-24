@@ -12,7 +12,7 @@ public class PlayerAbortBreakBlockTracker extends Tracker {
     private BlockUtil.BlockDamage block;
 
     public PlayerAbortBreakBlockTracker(BlockUtil.BlockDamage block) {
-        super("Abort Break Tracker", new ServerboundMovePlayerPacketDigging(ServerboundMovePlayerPacketDigging.Action.ABORT_DESTROY_BLOCK, block.getPos(), block.getFacing()));
+        super("Abort Break Tracker", new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, block.getPos(), block.getFacing()));
 
         this.block = block;
     }

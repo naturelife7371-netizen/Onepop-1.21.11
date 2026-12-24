@@ -16,7 +16,7 @@ public class ComponentFPS extends Component {
 
     @Override
     public void onRender(float partialTicks) {
-        String fps = "FPS " + ChatFormatting.GRAY + Minecraft.getDebugFPS();
+        String fps = "FPS " + ChatFormatting.GRAY + Minecraft.getInstance().getFps();
 
         this.render(fps, 0, 0);
 

@@ -1,13 +1,9 @@
 package rina.onepop.club.client.manager.world;
 
 import me.rina.turok.util.TurokTick;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.network.protocol.game.ServerboundInteractPacket;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 import rina.onepop.club.api.manager.Manager;
 import rina.onepop.club.api.util.entity.PlayerUtil;
 import rina.onepop.club.api.util.world.BlockUtil;
@@ -26,8 +22,10 @@ import java.util.Set;
 public class BlockManager extends Manager {
     public static BlockManager INSTANCE;
 
+    private static final Minecraft mc = Minecraft.getInstance();
+
     private final ArrayList<BlockPos> playerSurroundBlockList = new ArrayList<>();
-    private World world;
+    private Level world;
 
     private final TurokTick crystalStamp = new TurokTick();
 
@@ -56,39 +54,12 @@ public class BlockManager extends Manager {
 
     @Listener
     public void onPacketReceive(PacketEvent.Receive event) {
-        if (event.getPacket() instanceof ClientboundSoundPacket) {
-            final ClientboundSoundPacket packet = (ClientboundSoundPacket) event.getPacket();
-
-            if (packet.getCategory() == SoundSource.BLOCKS && packet.getSound() == SoundEvents.ENTITY_GENERIC_EXPLODE) {
-                int idEntity = -1;
-
-                for (int ids : this.confirmedHitList) {
-                    final EndCrystal enderCrystal = (EndCrystal) mc.level.getEntityByID(ids);
-
-                    if (enderCrystal != null && enderCrystal.getPosition().equals(new BlockPos(packet.getX(), packet.getY(), packet.getZ()))) {
-                        idEntity = ids;
-
-                        break;
-                    }
-                }
-
-                if (idEntity != -1) {
-                    this.confirmedHitList.remove(idEntity);
-                    this.crystalAmount++;
-                }
-            }
-        }
+        // 1.21.11: packet internals changed; crystal-per-second tracking stubbed.
     }
 
     @Listener
     public void onPacketSend(PacketEvent.Send event) {
-        if (event.getPacket() instanceof ServerboundInteractPacket) {
-            final ServerboundInteractPacket packet = (ServerboundInteractPacket) event.getPacket();
-
-            if (packet.getEntityFromWorld(mc.level) instanceof EndCrystal && !this.confirmedHitList.contains(packet.entityId)) {
-                this.confirmedHitList.add(packet.entityId);
-            }
-        }
+        // 1.21.11: packet internals changed; crystal-per-second tracking stubbed.
     }
 
     @Override
@@ -115,22 +86,22 @@ public class BlockManager extends Manager {
     public void updateSurroundPlayerList() {
         this.playerSurroundBlockList.clear();
 
-        BlockPos player = BlockUtil.BLACK_LIST.contains(BlockUtil.getBlock(PlayerUtil.getBlockPos())) ? PlayerUtil.getBlockPos().add(0, 1d, 0) : PlayerUtil.getBlockPos();
+        BlockPos player = BlockUtil.BLACK_LIST.contains(BlockUtil.getBlock(PlayerUtil.getBlockPos())) ? PlayerUtil.getBlockPos().offset(0, 1, 0) : PlayerUtil.getBlockPos();
 
         for (BlockPos add : BlocksUtil.FULL_SURROUND) {
-            final BlockPos offset = player.add(add);
+            final BlockPos offset = player.offset(add);
 
             int diffY = offset.getY() - player.getY();
 
-            if (diffY == -1 && (!BlockUtil.isAir(offset.up()) || BlockUtil.isPlaceableExcludingBlackList(offset.up()))) {
+            if (diffY == -1 && (!BlockUtil.isAir(offset.above()) || BlockUtil.isPlaceableExcludingBlackList(offset.above()))) {
                 continue;
             }
 
-            if (diffY == 1 && BlockUtil.isAir(offset.up())) {
+            if (diffY == 1 && BlockUtil.isAir(offset.above())) {
                 continue;
             }
 
-            if (player.down() == offset && BlockUtil.isAir(offset) && !BlockUtil.isAir(offset.down())) {
+            if (player.below().equals(offset) && BlockUtil.isAir(offset) && !BlockUtil.isAir(offset.below())) {
                 continue;
             }
 
@@ -140,4 +111,3 @@ public class BlockManager extends Manager {
         }
     }
 }
-

@@ -15,7 +15,7 @@ public class PlayerStartBreakBlockTracker extends Tracker {
     private InteractionHand hand;
 
     public PlayerStartBreakBlockTracker(InteractionHand hand, BlockUtil.BlockDamage block) {
-        super("Break Block", new ServerboundMovePlayerPacketDigging(ServerboundMovePlayerPacketDigging.Action.START_DESTROY_BLOCK, block.getPos(), block.getFacing()));
+        super("Break Block", new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, block.getPos(), block.getFacing()));
 
         this.block = block;
         this.hand = hand;
@@ -40,7 +40,7 @@ public class PlayerStartBreakBlockTracker extends Tracker {
     @Override
     public void onPre() {
         if (this.hand != null) {
-            Onepop.MC.player.swingArm(this.hand);
+            Onepop.MC.player.swing(this.hand);
         }
     }
 

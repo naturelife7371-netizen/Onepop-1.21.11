@@ -46,7 +46,7 @@ public class RStrict {
 
         if (packet) {
             if (mc.player.connection != null) {
-                mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot(yaw, pitch, mc.player.onGround()));
+                mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot(yaw, pitch, mc.player.onGround(), false));
             }
             mc.player.setYRot(yaw);
             mc.player.setYHeadRot(yaw);

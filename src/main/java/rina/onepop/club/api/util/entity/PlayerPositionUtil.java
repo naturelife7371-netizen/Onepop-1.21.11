@@ -30,7 +30,7 @@ public class PlayerPositionUtil {
         double y = vec.y;
         double z = vec.z;
 
-        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y, z, onGround));
+        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y, z, onGround, false));
         PlayerUtil.setPosition(x, y, z);
     }
 
@@ -45,7 +45,7 @@ public class PlayerPositionUtil {
         Vec3 interpolation = TurokMath.lerp(last, vec, partialTicks);
 
         PlayerUtil.setPosition(interpolation.x, interpolation.y, interpolation.z);
-        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(interpolation.x, interpolation.y, interpolation.z, onGround));
+        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(interpolation.x, interpolation.y, interpolation.z, onGround, false));
     }
 }
 

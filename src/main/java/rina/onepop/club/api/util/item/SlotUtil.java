@@ -1,6 +1,5 @@
 package rina.onepop.club.api.util.item;
 
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,7 +18,7 @@ public class SlotUtil {
         if (Onepop.MC.getConnection() != null) {
             Onepop.MC.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
         }
-        Onepop.MC.player.getInventory().selected = slot;
+        Onepop.MC.player.getInventory().setSelectedSlot(slot);
     }
 
     public static void setServerCurrentItem(int slot) {
@@ -76,14 +75,19 @@ public class SlotUtil {
 
     public static ItemStack getArmourItemStack(int slot) {
         if (Onepop.MC.player == null) return ItemStack.EMPTY;
-        // legacy slot convention (0 boots .. 3 helmet) mapped to inventory armor list (0 boots .. 3 helmet)
-        if (slot < 0 || slot >= Onepop.MC.player.getInventory().armor.size()) return ItemStack.EMPTY;
-        return Onepop.MC.player.getInventory().armor.get(slot);
+        // legacy slot convention (0 boots .. 3 helmet)
+        switch (slot) {
+            case 0: return Onepop.MC.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
+            case 1: return Onepop.MC.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS);
+            case 2: return Onepop.MC.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            case 3: return Onepop.MC.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+            default: return ItemStack.EMPTY;
+        }
     }
 
-    public static ArmorItem getArmourArmorItem(int slot) {
+    public static Item getArmourArmorItem(int slot) {
         Item item = getArmourItem(slot);
-        return item instanceof ArmorItem ? (ArmorItem) item : null;
+        return ItemUtil.isArmor(item) ? item : null;
     }
 
     public static Item getItem(int slot) {
@@ -110,47 +114,38 @@ public class SlotUtil {
 
     public static int getCurrentItemSlotHotBar() {
         if (Onepop.MC.player == null) return 0;
-        return Onepop.MC.player.getInventory().selected;
+        return Onepop.MC.player.getInventory().getSelectedSlot();
     }
 
     public static Item getCurrentItemHotBar() {
         if (Onepop.MC.player == null) return Items.AIR;
-        return Onepop.MC.player.getInventory().getSelected().getItem();
+        return Onepop.MC.player.getMainHandItem().getItem();
     }
 
-    public static int findItemSlot(Item item) {
-        if (Onepop.MC.player == null) return -1;
-        for (int i = 0; i < 36; i++) {
-            Item items = Onepop.MC.player.getInventory().getItem(i).getItem();
-            if (items == item) {
-                if (i < 9) {
-                    i += 36;
-                }
-                return i;
-            }
-        }
-        return -1;
+    public static boolean isNaked() {
+        return isArmourSlotAir(0) && isArmourSlotAir(1) && isArmourSlotAir(2) && isArmourSlotAir(3);
     }
 
-    public static int findItemSlotFromInventory(Item item) {
-        if (Onepop.MC.player == null) return -1;
-        for (int i = 9; i < 36; i++) {
-            Item items = Onepop.MC.player.getInventory().getItem(i).getItem();
-            if (items == item) {
-                return i;
-            }
-        }
-        return -1;
+    public static ItemStack getItemStackOffhand() {
+        if (Onepop.MC.player == null) return ItemStack.EMPTY;
+        return Onepop.MC.player.getOffhandItem();
     }
 
-    public static int findItemSlotFromHotBar(Item item) {
-        if (Onepop.MC.player == null) return -1;
-        for (int i = 0; i < 9; i++) {
-            Item items = Onepop.MC.player.getInventory().getItem(i).getItem();
-            if (items == item) {
-                return i;
-            }
-        }
-        return -1;
+    public static Item getItemOffhand() {
+        return getItemStackOffhand().getItem();
+    }
+
+    public static Item getMainHandItem() {
+        if (Onepop.MC.player == null) return Items.AIR;
+        return Onepop.MC.player.getMainHandItem().getItem();
+    }
+
+    public static boolean isWearingDiamondArmor() {
+        ItemStack boots = getArmourItemStack(0);
+        ItemStack leggings = getArmourItemStack(1);
+        ItemStack chest = getArmourItemStack(2);
+        ItemStack helmet = getArmourItemStack(3);
+        return boots.getItem() == Items.DIAMOND_BOOTS && leggings.getItem() == Items.DIAMOND_LEGGINGS
+                && chest.getItem() == Items.DIAMOND_CHESTPLATE && helmet.getItem() == Items.DIAMOND_HELMET;
     }
 }

@@ -1,11 +1,12 @@
 package rina.onepop.club.client.module.misc;
 
+import net.minecraft.tags.ItemTags;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueBoolean;
 import rina.onepop.club.api.util.client.NullUtil;
-import net.minecraft.world.item.PickaxeItem;
+
 
 /**
  * @author SrRina
@@ -27,6 +28,6 @@ public class ModuleNoEntityTrace extends Module {
             return false;
         }
 
-        return !settingOnlyPickaxe.getValue() || mc.player.getMainHandItem().getItem() instanceof PickaxeItem;
+        return !settingOnlyPickaxe.getValue() || mc.player.getMainHandItem().is(ItemTags.PICKAXES);
     }
 }

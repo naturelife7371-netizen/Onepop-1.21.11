@@ -47,14 +47,13 @@ public class BlocksUtil {
     };
 
     public static List<BlockPos> getSphereList(final float range) {
-        final BlockPos selfPos = new BlockPos(Onepop.MC.player.getX(), Onepop.MC.player.getY(), Onepop.MC.player.getZ());
+        final BlockPos selfPos = BlockPos.containing(Onepop.MC.player.getX(), Onepop.MC.player.getY(), Onepop.MC.player.getZ());
         final List<BlockPos> sphereList = new ArrayList<>();
 
-        for (int x = (int) (selfPos.x - range); x <= selfPos.x + range; x++) {
-            for (int z = (int) (selfPos.z - range); z <= selfPos.z + range; z++) {
-                for (int y = (int) (selfPos.y - range); y <= selfPos.y + range; y++) {
-                    double dist = (selfPos.x - x) * (selfPos.x - x) + (selfPos.z - z) * (selfPos.z - z) + (selfPos.y - y) * (selfPos.y - y);
-
+        for (int x = (int) (selfPos.getX() - range); x <= selfPos.getX() + range; x++) {
+            for (int z = (int) (selfPos.getZ() - range); z <= selfPos.getZ() + range; z++) {
+                for (int y = (int) (selfPos.getY() - range); y <= selfPos.getY() + range; y++) {
+                    double dist = (selfPos.getX() - x) * (selfPos.getX() - x) + (selfPos.getZ() - z) * (selfPos.getZ() - z) + (selfPos.getY() - y) * (selfPos.getY() - y);
                     if (dist < range * range) {
                         sphereList.add(new BlockPos(x, y, z));
                     }
@@ -68,18 +67,16 @@ public class BlocksUtil {
     public static List<BlockPos> getSphereList(BlockPos blockPos, float r, int h, boolean hollow, boolean sphere) {
         List<BlockPos> sphereList = new ArrayList<>();
 
-        int cx = blockPos.x;
-        int cy = blockPos.y;
-        int cz = blockPos.z;
+        int cx = blockPos.getX();
+        int cy = blockPos.getY();
+        int cz = blockPos.getZ();
 
         for (int x = cx - (int) r; x <= cx + r; ++x) {
             for (int z = cz - (int) r; z <= cz + r; ++z) {
                 for (int y = sphere ? (cy - (int) r) : cy; y < (sphere ? (cy + r) : ((float) (cy + h))); ++y) {
                     double dist = (cx - x) * (cx - x) + (cz - z) * (cz - z) + (sphere ? ((cy - y) * (cy - y)) : 0);
                     if (dist < r * r && (!hollow || dist >= (r - 1.0f) * (r - 1.0f))) {
-                        BlockPos spheres = new BlockPos(x, y, z);
-
-                        sphereList.add(spheres);
+                        sphereList.add(new BlockPos(x, y, z));
                     }
                 }
             }

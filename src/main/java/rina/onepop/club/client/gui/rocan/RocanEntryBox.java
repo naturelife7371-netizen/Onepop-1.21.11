@@ -322,7 +322,7 @@ public class RocanEntryBox extends Widget implements IScreenBasic {
             if (key == GLFW.GLFW_KEY_ESCAPE) {
                 this.setFocused(false);
                 this.text = this.save;
-            } else if (key == GLFW.GLFW_KEY_RETURN) {
+            } else if (key == GLFW.GLFW_KEY_ENTER) {
                 this.setFocused(false);
             } else if (key == GLFW.GLFW_KEY_RIGHT) {
                 if (cache.isEmpty() || mov == cache.length() || mov < 0) {
@@ -374,7 +374,7 @@ public class RocanEntryBox extends Widget implements IScreenBasic {
 
                 this.lastKeyTyped = key;
                 this.updateSplit();
-            } else if (key == GLFW.GLFW_KEY_BACK) {
+            } else if (key == GLFW.GLFW_KEY_BACKSPACE) {
                 if (cache.isEmpty() || mov <= 0 || mov > cache.length()) {
                     return;
                 }
@@ -396,7 +396,7 @@ public class RocanEntryBox extends Widget implements IScreenBasic {
                 this.updateSplit();
 
                 mov--;
-            } else if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LCONTROL) && KeyUtil.isKeyDown(GLFW.GLFW_KEY_V)) {
+            } else if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL) && KeyUtil.isKeyDown(GLFW.GLFW_KEY_V)) {
                 java.awt.datatransfer.Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
                 Transferable content = clipboard.getContents(null);
 
@@ -428,7 +428,7 @@ public class RocanEntryBox extends Widget implements IScreenBasic {
                     }
                 }
             } else {
-                if (SharedConstants.isAllowedChatCharacter(character)) {
+                if ((character >= 32 && character != 127)) {
                     String c = key == GLFW.GLFW_KEY_SPACE ? " " : Character.toString(character);
 
                     if (mov < cache.length()) {

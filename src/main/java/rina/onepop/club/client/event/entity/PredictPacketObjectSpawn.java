@@ -29,9 +29,9 @@ public class PredictPacketObjectSpawn extends Event {
         this.x = packet.getX();
         this.y = packet.getY();
         this.z = packet.getZ();
-        this.speedX = (int) (packet.getXa() * 8000.0D);
-        this.speedY = (int) (packet.getYa() * 8000.0D);
-        this.speedZ = (int) (packet.getZa() * 8000.0D);
+        this.speedX = 0;
+        this.speedY = 0;
+        this.speedZ = 0;
         this.pitch = (int) (packet.getXRot() * 256.0F / 360.0F);
         this.yaw = (int) (packet.getYRot() * 256.0F / 360.0F);
         this.type = 0;

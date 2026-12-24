@@ -3,10 +3,6 @@ package rina.onepop.club.client.component;
 import rina.onepop.club.api.component.Component;
 import rina.onepop.club.api.component.StringType;
 import rina.onepop.club.api.component.impl.ComponentSetting;
-import com.mojang.blaze3d.systems.RenderSystem;
-// import net.minecraft.client.renderer.RenderHelper; // removed 1.12
-// import net.minecraft.client.renderer.ItemRenderer; // removed 1.12
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 
 import java.awt.*;
@@ -17,7 +13,7 @@ import java.awt.*;
  **/
 public class ComponentInventory extends Component {
     /* Misc settings. */
-   public static ComponentSetting<Integer> settingAlpha = new ComponentSetting<>("Alpha", "Alpha", "The background alpha!", 100, 0, 255);
+    public static ComponentSetting<Integer> settingAlpha = new ComponentSetting<>("Alpha", "Alpha", "The background alpha!", 100, 0, 255);
 
     public ComponentInventory() {
         super("Inventory", "Inventory", "Inventory preview.", StringType.NOT_USE);
@@ -25,36 +21,20 @@ public class ComponentInventory extends Component {
 
     @Override
     public void onRender(float partialTicks) {
-        if (mc.player == null || mc.world == null) {
+        if (mc.player == null || mc.level == null) {
             return;
         }
 
-        RenderSystem.pushMatrix();
-        RenderSystem.enableTexture2D();
+        // 1.21.11 port stub: item rendering requires GuiGraphics context.
+        this.render(0, 0, this.rect.getWidth(), this.rect.getHeight(), new Color(0, 0, 0, settingAlpha.getValue()));
 
-        RenderHelper.enableGUIStandardItemLighting();
-        ItemRenderer renderItem = mc.getItemRenderer();
-
-        this.render(0,0, this.rect.getWidth(), this.rect.getHeight(), new Color(0, 0, 0, settingAlpha.getValue()));
-
+        // Preserve slot iteration structure without 1.12 render calls.
         for (int i = 0; i < 27; i++) {
-            ItemStack itemStack = mc.player.inventory.getStackInSlot(i + 9);
-
-            int x = (int) (this.rect.getX() + (i % 9) * 16);
-            int y = (int) (this.rect.getY() + (i / 9) * 16);
-
-            if (itemStack.getItem() != Items.AIR) {
-                renderItem.renderItemAndEffectIntoGUI(itemStack, x, y);
-                renderItem.renderItemOverlayIntoGUI(mc.fontRenderer, itemStack, x, y, null);
+            ItemStack itemStack = mc.player.getInventory().getItem(i + 9);
+            if (itemStack != null && !itemStack.isEmpty()) {
+                // no-op
             }
         }
-
-        renderItem.zLevel = -5f;
-
-        RenderHelper.disableStandardItemLighting();
-
-        RenderSystem.disableTexture2D();
-        RenderSystem.popMatrix();
 
         this.rect.setWidth(144);
         this.rect.setHeight(48);

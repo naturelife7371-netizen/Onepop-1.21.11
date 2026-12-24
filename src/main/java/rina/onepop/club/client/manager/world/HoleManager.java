@@ -115,17 +115,17 @@ public class HoleManager extends Manager {
             }
 
             if (hole.getDirection() != null) {
-                if (this.bufferDoubleHole.contains(hole.getPosition().offset(hole.getDirection())) || this.bufferDoubleHole.contains(hole.getPosition())) {
+                if (this.bufferDoubleHole.contains(hole.getPosition().relative(hole.getDirection())) || this.bufferDoubleHole.contains(hole.getPosition())) {
                     continue;
                 } else {
                     this.bufferDoubleHole.add(hole.getPosition());
-                    this.bufferDoubleHole.add(hole.getPosition().offset(hole.getDirection()));
+                    this.bufferDoubleHole.add(hole.getPosition().relative(hole.getDirection()));
                 }
             }
 
             this.holeList.add(hole);
         }
 
-        this.holeList.sort(Comparator.comparingDouble(hole -> mc.player.getDistanceSq(hole.getPosition())));
+        this.holeList.sort(Comparator.comparingDouble(hole -> mc.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hole.getPosition()))));
     }
 }
