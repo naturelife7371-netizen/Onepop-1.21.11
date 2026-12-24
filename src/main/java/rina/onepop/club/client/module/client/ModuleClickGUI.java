@@ -53,17 +53,26 @@ public class ModuleClickGUI extends Module {
     @Override
     public void onEnable() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc != null) {
-            mc.setScreen(Onepop.getModuleClick());
-        }
+        if (mc == null) return;
+        mc.execute(() -> {
+            try {
+                mc.setScreen(Onepop.getModuleClick());
+            } catch (Throwable t) {
+                t.printStackTrace();
+            }
+        });
     }
 
     @Override
     public void onDisable() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.screen == Onepop.getModuleClick()) {
-            try { mc.setScreen(null); } catch (Throwable ignored) {}
-            mc.setScreen(null);
-        }
+        if (mc == null) return;
+        mc.execute(() -> {
+            try {
+                if (mc.screen == Onepop.getModuleClick()) {
+                    mc.setScreen(null);
+                }
+            } catch (Throwable ignored) {}
+        });
     }
 }
