@@ -62,7 +62,16 @@ public class ModuleHoleESP extends Module {
 
     @Override
     public void onRender3D() {
-        for (HoleManager.Hole holes : Onepop.getHoleManager().getHoleList()) {
+        if (ISLClass.mc == null || ISLClass.mc.player == null || ISLClass.mc.level == null || Onepop.getHoleManager() == null) {
+            return;
+        }
+
+        final var holesCopy = new java.util.ArrayList<>(Onepop.getHoleManager().getHoleList());
+        for (HoleManager.Hole holes : holesCopy) {
+            if (holes == null || holes.getPosition() == null) {
+                continue;
+            }
+
             if (Math.sqrt(holes.getPosition().distToCenterSqr(ISLClass.mc.player.getX(), ISLClass.mc.player.getY(), ISLClass.mc.player.getZ())) >= settingRange.getValue().intValue()) {
                 continue;
             }

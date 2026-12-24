@@ -51,14 +51,31 @@ public class ModuleItemESP extends Module {
 
     @Override
     public void onRender3D() {
-        // Minimal stub: old 1.12 entity/block render logic removed for 1.21.11 compile.
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) {
+            return;
+        }
+
+        // Render pipeline utilities are stubbed in this port; keep safe tracking logic.
+        // (Boxes would be drawn here when RenderUtil/Cube implementations are available.)
+        this.status(this.itemSet.size() + "i");
     }
 
     @Listener
     public void onTick(RunTickEvent event) {
-        if (NullUtil.isPlayerWorld()) {
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) {
+            this.itemSet.clear();
+            this.itemPosition.clear();
             return;
         }
-        // Minimal stub: old glowing/list iteration used 1.12 world APIs.
+
+        this.itemSet.clear();
+        this.itemPosition.clear();
+
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (!(entity instanceof ItemEntity item)) continue;
+            if (!settingChunk.getValue() && mc.player.distanceTo(item) > settingRange.getValue().floatValue()) continue;
+            this.itemSet.add(item);
+            this.itemPosition.add(item.blockPosition());
+        }
     }
 }

@@ -6,7 +6,7 @@ import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueEnum;
 import rina.onepop.club.api.util.client.NullUtil;
-import rina.onepop.club.client.event.client.RunTickEvent;
+import rina.onepop.club.client.event.client.ClientTickEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
@@ -21,26 +21,44 @@ public class ModuleFullBright extends Module {
     /* Misc. */
     public static ValueEnum settingMode = new ValueEnum("Mode", "Mode", "Modes for full bright!", Mode.POTION);
 
+    private double previousGamma = 1.0;
+
     @Listener
-    public void onRunTick(RunTickEvent event) {
-        if (NullUtil.isPlayerWorld()) {
+    public void onUpdate(ClientTickEvent event) {
+        if (NullUtil.isPlayerWorld() || mc.player == null) {
             return;
         }
 
         try {
-            mc.options.gamma().set(1.0);
+            mc.options.gamma().set(16.0D);
         } catch (Throwable ignored) {
         }
 
         if (settingMode.getValue() == Mode.POTION) {
-            mc.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 5210));
+            try {
+                mc.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 5210, 0, false, false, false));
+            } catch (Throwable ignored) {
+            }
+        } else {
+            try {
+                if (mc.player.hasEffect(MobEffects.NIGHT_VISION)) {
+                    mc.player.removeEffect(MobEffects.NIGHT_VISION);
+                }
+            } catch (Throwable ignored) {
+            }
         }
     }
 
     @Override
     public void onEnable() {
         try {
-            ISLClass.mc.options.gamma().set(1.0);
+            previousGamma = ISLClass.mc.options.gamma().get();
+        } catch (Throwable ignored) {
+            previousGamma = 1.0D;
+        }
+
+        try {
+            ISLClass.mc.options.gamma().set(16.0D);
         } catch (Throwable ignored) {
         }
     }
@@ -48,8 +66,21 @@ public class ModuleFullBright extends Module {
     @Override
     public void onDisable() {
         try {
-            mc.options.gamma().set(0.0);
+            mc.options.gamma().set(previousGamma);
         } catch (Throwable ignored) {
+            try {
+                mc.options.gamma().set(1.0D);
+            } catch (Throwable ignored2) {
+            }
+        }
+
+        if (mc.player != null) {
+            try {
+                if (mc.player.hasEffect(MobEffects.NIGHT_VISION)) {
+                    mc.player.removeEffect(MobEffects.NIGHT_VISION);
+                }
+            } catch (Throwable ignored) {
+            }
         }
     }
 }

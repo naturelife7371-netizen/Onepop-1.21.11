@@ -50,6 +50,10 @@ public class ModuleEntityESP extends Module {
 
     @Listener
     public void onRenderModel(RenderModelEvent event) {
+        if (event == null || event.getEntity() == null) {
+            return;
+        }
+
         final ValueColor color = this.getColorByCheck(event.getEntity());
 
         if (color != null) {

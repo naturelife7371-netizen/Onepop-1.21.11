@@ -48,18 +48,37 @@ public class ModuleStorageESP extends Module {
 
     @Override
     public void onRender3D() {
-        if (NullUtil.isPlayerWorld()) {
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) {
             return;
         }
-        // Minimal stub: old 1.12 tile-entity rendering removed for 1.21.11 compile.
+        // Render pipeline utilities are stubbed in this port; keep scanning/state functional.
+        this.status(String.valueOf(this.renderList.size()));
     }
 
     @Listener
     public void onClientTickEvent(ClientTickEvent event) {
-        if (NullUtil.isPlayerWorld()) {
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) {
+            this.renderList.clear();
+            this.status("0");
             return;
         }
+
         this.renderList.clear();
-        // Minimal stub: 1.12 loadedBlockEntityList/tile classes not portable.
+        final int range = settingChunk.getValue() ? 64 : Math.min(settingRange.getValue().intValue(), 64);
+        final var base = mc.player.blockPosition();
+
+        for (int x = -range; x <= range; x += 2) {
+            for (int y = -16; y <= 16; y += 2) {
+                for (int z = -range; z <= range; z += 2) {
+                    final var pos = base.offset(x, y, z);
+                    final BlockEntity be = mc.level.getBlockEntity(pos);
+                    if (be == null) continue;
+                    if (!settingChunk.getValue() && pos.distToCenterSqr(mc.player.getX(), mc.player.getY(), mc.player.getZ()) > (double) range * range) continue;
+                    this.renderList.add(be);
+                }
+            }
+        }
+
+        this.status(String.valueOf(this.renderList.size()));
     }
 }

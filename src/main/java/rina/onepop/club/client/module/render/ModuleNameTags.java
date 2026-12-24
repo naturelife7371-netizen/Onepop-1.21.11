@@ -19,7 +19,7 @@ import rina.onepop.club.api.social.management.SocialManager;
 import rina.onepop.club.api.social.type.SocialType;
 import rina.onepop.club.api.util.client.NullUtil;
 import rina.onepop.club.api.util.entity.EntityUtil;
-import rina.onepop.club.client.event.client.RunTickEvent;
+import rina.onepop.club.client.event.client.ClientTickEvent;
 import rina.onepop.club.client.event.render.RenderNameEvent;
 import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
@@ -76,23 +76,31 @@ public class ModuleNameTags extends Module {
 
     @Override
     public void onRender3D() {
-        if (NullUtil.isPlayerWorld()) {
+        if (NullUtil.isPlayerWorld() || mc.player == null || mc.level == null) {
             return;
         }
-        // Minimal stub: old 1.12 name-tag renderer used removed GL/render internals.
-        // Structure/settings preserved for 1.21.11 compile.
+
+        // Simple/portable nametag logic: track valid targets and suppress vanilla labels.
+        // Full 3D text rendering is not wired to this port's renderer pipeline.
+        for (Player player : this.entityToDraw) {
+            if (player == null || player == mc.player || player.isRemoved()) continue;
+            if (mc.player.distanceTo(player) > settingRange.getValue().floatValue()) continue;
+            // Intentionally no-op draw: keeps module state functional without unsafe GL calls.
+        }
     }
 
     @Listener
     public void onListenRenderNameEvent(RenderNameEvent event) {
-        if (event.getStage() == EventStage.PRE) {
+        if (event.getStage() == EventStage.PRE && this.isEnabled()) {
             event.setCanceled(true);
         }
     }
 
     @Listener
-    public void onTick(RunTickEvent event) {
-        if (NullUtil.isPlayerWorld()) {
+    public void onUpdate(ClientTickEvent event) {
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) {
+            this.entityToDraw.clear();
+            this.status("0");
             return;
         }
 
@@ -103,11 +111,11 @@ public class ModuleNameTags extends Module {
                 continue;
             }
 
-            if (entities.isDeadOrDying() || entities.getHealth() < 0) {
+            if (entities.isDeadOrDying() || entities.getHealth() <= 0) {
                 continue;
             }
 
-            if (ISLClass.mc.player.distanceTo(entities) >= settingRange.getValue().intValue()) {
+            if (ISLClass.mc.player.distanceTo(entities) > settingRange.getValue().floatValue()) {
                 continue;
             }
 
@@ -117,6 +125,8 @@ public class ModuleNameTags extends Module {
 
             this.entityToDraw.add(entities);
         }
+
+        this.status(String.valueOf(this.entityToDraw.size()));
     }
 
     public boolean doAccept(Player entity) {

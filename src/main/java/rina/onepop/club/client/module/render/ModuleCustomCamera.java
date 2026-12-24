@@ -29,9 +29,28 @@ public class ModuleCustomCamera extends Module {
 
     public static ValueBoolean settingNoCameraClip = new ValueBoolean("No Camera Clip", "NoCameraClip", "No camera clip!", false);
 
+    private int previousFov = 90;
+
     /* Misc right hand. */
     public ModuleCustomCamera() {
         INSTANCE = this;
+    }
+
+    @Override
+    public void onEnable() {
+        try {
+            this.previousFov = mc.options.fov().get();
+        } catch (Throwable ignored) {
+            this.previousFov = 90;
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        try {
+            mc.options.fov().set(this.previousFov);
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -55,6 +74,10 @@ public class ModuleCustomCamera extends Module {
 
     @Listener
     public void onPerspectiveEvent(PerspectiveEvent event) {
+        if (mc == null || mc.getWindow() == null) {
+            return;
+        }
+
         if (settingRatioChange.getValue()) {
             event.setAspect(settingRatio.getValue().floatValue());
         } else {
