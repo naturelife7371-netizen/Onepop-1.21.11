@@ -31,6 +31,9 @@ public class ModuleAutoCrystalRewrite extends Module {
     public static ValueBoolean settingAutoSwitch = new ValueBoolean("Auto Switch", "AutoSwitch", "Switch to crystal", true);
     public static ValueBoolean settingSilent = new ValueBoolean("Silent Switch", "SilentSwitch", "Silent switch", true);
     public static ValueBoolean settingGrim = new ValueBoolean("Grim", "Grim", "Grim-friendly pacing", true);
+    public static ValueBoolean setting1_13 = new ValueBoolean("1.13+", "1_13", "Allow place through blocks (1.13+)", false);
+    public static ValueBoolean settingFacePlace = new ValueBoolean("FacePlace", "FacePlace", "Faceplace low HP targets", true);
+    public static ValueNumber settingFaceHP = new ValueNumber("Face HP", "FaceHP", "Faceplace HP", 8.0, 0.0, 36.0);
     public static ValueNumber settingRange = new ValueNumber("Range", "Range", "Range", 5.0, 1.0, 6.5);
     public static ValueNumber settingPlaceRange = new ValueNumber("Place Range", "PlaceRange", "Place range", 5.0, 1.0, 6.5);
     public static ValueNumber settingMinDamage = new ValueNumber("Min Damage", "MinDamage", "Minimum target damage", 6.0, 0.0, 36.0);
@@ -133,7 +136,9 @@ public class ModuleAutoCrystalRewrite extends Module {
                     if (dist > settingPlaceRange.getValue().doubleValue()) continue;
                     double targetDmg = estimateDamage(crystalPos, target);
                     double selfDmg = estimateDamage(crystalPos, mc.player);
-                    if (targetDmg < settingMinDamage.getValue().doubleValue()) continue;
+                    double minDmg = settingMinDamage.getValue().doubleValue();
+                    if (settingFacePlace.getValue() && target.getHealth() + target.getAbsorptionAmount() <= settingFaceHP.getValue().doubleValue()) minDmg = 2.0;
+                    if (targetDmg < minDmg) continue;
                     if (selfDmg > settingMaxSelf.getValue().doubleValue()) continue;
                     if (selfDmg > mc.player.getHealth() + mc.player.getAbsorptionAmount() - 1.0) continue;
                     if (targetDmg > bestDamage) {
@@ -205,3 +210,4 @@ public class ModuleAutoCrystalRewrite extends Module {
     public void onRender3D() {
     }
 }
+
