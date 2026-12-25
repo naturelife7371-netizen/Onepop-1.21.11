@@ -26,9 +26,10 @@ public class MixinGuiInGame {
             if (Onepop.getModuleManager() == null) return;
 
             int color = ModuleHUD.getHudColor();
-            boolean watermark = ModuleHUD.INSTANCE == null || !ModuleHUD.INSTANCE.isEnabled() || ModuleHUD.showWatermark();
-            boolean array = ModuleHUD.INSTANCE == null || !ModuleHUD.INSTANCE.isEnabled() || ModuleHUD.showArrayList();
-            boolean coords = ModuleHUD.showCoordinates();
+            boolean hudEnabled = ModuleHUD.INSTANCE != null && ModuleHUD.INSTANCE.isEnabled();
+            boolean watermark = hudEnabled && ModuleHUD.showWatermark();
+            boolean array = hudEnabled && ModuleHUD.showArrayList();
+            boolean coords = hudEnabled && ModuleHUD.showCoordinates();
 
             if (watermark) {
                 g.drawString(mc.font, "Onepop 2.0.0", 4, 4, color, true);
