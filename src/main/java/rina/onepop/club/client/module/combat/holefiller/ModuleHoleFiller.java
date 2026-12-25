@@ -3,11 +3,14 @@ package rina.onepop.club.client.module.combat.holefiller;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import rina.onepop.club.api.module.Module;
@@ -22,17 +25,18 @@ import rina.onepop.club.api.util.math.PositionUtil;
 import rina.onepop.club.api.util.world.BlockUtil;
 import rina.onepop.club.api.util.world.BlocksUtil;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-@Registry(name="Hole Filler", tag="HoleFiller", description="Fills holes.", category=ModuleCategory.COMBAT)
+@Registry(name = "Hole Filler", tag = "HoleFiller", description = "Fills holes.", category = ModuleCategory.COMBAT)
 public class ModuleHoleFiller extends Module {
     public static ValueEnum settingMode = new ValueEnum("Mode", "Mode", "Block to fill with.", Mode.OBSIDIAN);
     public static ValueNumber settingRange = new ValueNumber("Range", "Range", "Range to scan for holes.", 5.0f, 1.0f, 8.0f);
     public static ValueNumber settingBlocksPerTick = new ValueNumber("Blocks Per Tick", "BlocksPerTick", "Placements per tick.", 2, 1, 8);
     public static ValueBoolean settingDisableOnComplete = new ValueBoolean("Disable On Complete", "DisableOnComplete", "Disable when no holes left to fill.", false);
 
-    public ModuleHoleFiller(){
+    public ModuleHoleFiller() {
         this.registry(settingMode);
         this.registry(settingRange);
         this.registry(settingBlocksPerTick);
@@ -62,6 +66,7 @@ public class ModuleHoleFiller extends Module {
             if (!BlockUtil.isAir(pos) && !BlockUtil.isReplaceable(pos)) continue;
             // don't fill if player is inside
             if (mc.player.blockPosition().equals(pos) || mc.player.blockPosition().above().equals(pos)) continue;
+            if (isBlockedByEntity(pos)) continue;
             PlaceData data = findPlaceData(pos);
             if (data == null) continue;
 
@@ -78,11 +83,21 @@ public class ModuleHoleFiller extends Module {
         if (switched && old != slot) SlotUtil.setCurrentItem(old);
     }
 
+    private boolean isBlockedByEntity(BlockPos pos) {
+        AABB box = new AABB(pos);
+        List<Entity> entities = mc.level.getEntities((Entity) null, box, e -> e != null && e.isAlive() && !(e instanceof ItemEntity));
+        for (Entity e : entities) {
+            if (e == mc.player) return true;
+            return true;
+        }
+        return false;
+    }
+
     private List<BlockPos> findHoles(float range) {
         List<BlockPos> sphere = BlocksUtil.getSphereList(PositionUtil.toBlockPos(mc.player.position()), range, (int) range, false, true);
-        // filter to simple 1x1 holes
-        java.util.ArrayList<BlockPos> holes = new java.util.ArrayList<>();
+        ArrayList<BlockPos> holes = new ArrayList<>();
         for (BlockPos pos : sphere) {
+            if (pos == null) continue;
             if (!BlockUtil.isAir(pos)) continue;
             if (!BlockUtil.isAir(pos.above())) continue;
             if (!isSafeFloor(pos.below())) continue;
@@ -154,7 +169,14 @@ public class ModuleHoleFiller extends Module {
     }
 
     private static class PlaceData {
-        public final BlockPos neighbor; public final Direction side; public final Vec3 hitVec;
-        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) { this.neighbor = neighbor; this.side = side; this.hitVec = hitVec; }
+        public final BlockPos neighbor;
+        public final Direction side;
+        public final Vec3 hitVec;
+
+        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) {
+            this.neighbor = neighbor;
+            this.side = side;
+            this.hitVec = hitVec;
+        }
     }
 }

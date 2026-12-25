@@ -60,7 +60,7 @@ public class ModuleAutoEat extends Module {
             if (eating) {
                 stopEating();
                 if (settingReturn.getValue() && previousSlot != -1 && previousSlot >= 0 && previousSlot < 9) {
-                    mc.player.getInventory().setSelectedSlot(previousSlot);
+                    rina.onepop.club.api.util.item.SlotUtil.setCurrentItem(previousSlot);
                 }
                 previousSlot = -1;
             }
@@ -74,11 +74,11 @@ public class ModuleAutoEat extends Module {
         }
 
         if (previousSlot == -1) {
-            previousSlot = mc.player.getInventory().getSelectedSlot();
+            previousSlot = rina.onepop.club.api.util.item.SlotUtil.getCurrentItemSlotHotBar();
         }
 
-        if (mc.player.getInventory().getSelectedSlot() != foodSlot) {
-            mc.player.getInventory().setSelectedSlot(foodSlot);
+        if (rina.onepop.club.api.util.item.SlotUtil.getCurrentItemSlotHotBar() != foodSlot) {
+            rina.onepop.club.api.util.item.SlotUtil.setCurrentItem(foodSlot);
         }
 
         ItemStack main = mc.player.getMainHandItem();
@@ -139,3 +139,4 @@ public class ModuleAutoEat extends Module {
         this.status(null);
     }
 }
+

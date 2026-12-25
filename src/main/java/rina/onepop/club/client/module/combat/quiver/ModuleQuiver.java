@@ -21,9 +21,9 @@ public class ModuleQuiver extends Module {
 
     private int oldSlot = -1;
     private int ticks = 0;
-    private boolean active = false;
+    private boolean switched = false;
 
-    public ModuleQuiver(){
+    public ModuleQuiver() {
         this.registry(settingMode);
         this.registry(settingTicks);
         this.registry(settingAutoSwitch);
@@ -34,23 +34,23 @@ public class ModuleQuiver extends Module {
     public void onEnable() {
         this.oldSlot = -1;
         this.ticks = 0;
-        this.active = false;
+        this.switched = false;
     }
 
     @Override
     public void onDisable() {
         if (mc.options != null) mc.options.keyUse.setDown(false);
-        if (mc.player != null && oldSlot != -1 && SlotUtil.getCurrentItemSlotHotBar() != oldSlot) {
+        if (mc.player != null && switched && oldSlot != -1 && SlotUtil.getCurrentItemSlotHotBar() != oldSlot) {
             SlotUtil.setCurrentItem(oldSlot);
         }
         this.oldSlot = -1;
         this.ticks = 0;
-        this.active = false;
+        this.switched = false;
     }
 
     public void onUpdate() {
         if (NullUtil.isPlayerWorld()) return;
-        if (mc.player == null || mc.level == null) return;
+        if (mc.player == null || mc.level == null || mc.gameMode == null) return;
 
         int bowSlot = findBowHotbar();
         if (bowSlot == -1) {
@@ -66,10 +66,11 @@ public class ModuleQuiver extends Module {
         if (settingAutoSwitch.getValue() && SlotUtil.getCurrentItemSlotHotBar() != bowSlot) {
             if (oldSlot == -1) oldSlot = SlotUtil.getCurrentItemSlotHotBar();
             SlotUtil.setCurrentItem(bowSlot);
+            switched = true;
         }
 
         ItemStack main = mc.player.getMainHandItem();
-        if (!(main.getItem() instanceof BowItem)) {
+        if (main == null || !(main.getItem() instanceof BowItem)) {
             return;
         }
 
@@ -79,24 +80,24 @@ public class ModuleQuiver extends Module {
 
         // Hold use
         mc.options.keyUse.setDown(true);
-        active = true;
         ticks++;
 
         if (ticks >= settingTicks.getValue().intValue()) {
             // Release
             mc.options.keyUse.setDown(false);
-            if (mc.gameMode != null) {
-                try {
-                    mc.gameMode.releaseUsingItem(mc.player);
-                } catch (Throwable ignored) {}
-            }
-            active = false;
+            try {
+                mc.gameMode.releaseUsingItem(mc.player);
+            } catch (Throwable ignored) {}
+            try {
+                mc.player.stopUsingItem();
+            } catch (Throwable ignored) {}
             ticks = 0;
 
-            if (oldSlot != -1) {
+            if (switched && oldSlot != -1) {
                 SlotUtil.setCurrentItem(oldSlot);
-                oldSlot = -1;
             }
+            oldSlot = -1;
+            switched = false;
 
             if (settingMode.getValue() == Mode.TOGGLE) {
                 this.setDisabled();
@@ -113,8 +114,8 @@ public class ModuleQuiver extends Module {
                 return true;
             }
         }
-        ItemStack off = SlotUtil.getItemStackOffhand();
-        return off.getItem() == Items.ARROW || off.getItem() == Items.TIPPED_ARROW || off.getItem() == Items.SPECTRAL_ARROW;
+        ItemStack off = mc.player.getOffhandItem();
+        return off != null && (off.getItem() == Items.ARROW || off.getItem() == Items.TIPPED_ARROW || off.getItem() == Items.SPECTRAL_ARROW);
     }
 
     private int findBowHotbar() {

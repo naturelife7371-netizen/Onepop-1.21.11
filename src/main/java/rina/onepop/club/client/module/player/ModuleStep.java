@@ -9,11 +9,15 @@ import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 @Registry(name = "Step", tag = "Step", description = "Step up blocks.", category = ModuleCategory.PLAYER)
 public class ModuleStep extends Module {
     public static ValueNumber settingHeight = new ValueNumber("Height", "Height", "Step height.", 2.0f, 0.6f, 3.5f);
 
-    public ModuleStep() {}
+    public ModuleStep() {
+        this.registry(settingHeight);
+    }
 
     @Override
     public void onEnable() {
@@ -50,5 +54,11 @@ public class ModuleStep extends Module {
         if (attr != null) {
             attr.setBaseValue(height);
         }
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

@@ -8,11 +8,15 @@ import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 @Registry(name = "Flight", tag = "Flight", description = "Make you fly diff.", category = ModuleCategory.PLAYER)
 public class ModuleFlight extends Module {
     public static ValueNumber settingSpeed = new ValueNumber("Speed", "Speed", "Flight speed.", 1.0f, 0.1f, 10.0f);
 
-    public ModuleFlight() {}
+    public ModuleFlight() {
+        this.registry(settingSpeed);
+    }
 
     @Override
     public void onEnable() {
@@ -59,6 +63,12 @@ public class ModuleFlight extends Module {
 
         ISLClass.mc.player.setDeltaMovement(x, y, z);
         this.status(String.format("%.1f", settingSpeed.getValue().floatValue()));
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }
 

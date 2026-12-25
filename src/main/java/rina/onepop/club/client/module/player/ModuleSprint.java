@@ -6,6 +6,8 @@ import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.util.client.NullUtil;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 @Registry(name = "Sprint", tag = "Sprint", description = "Automatically sprints player.", category = ModuleCategory.PLAYER)
 public class ModuleSprint extends Module {
     public ModuleSprint() {}
@@ -32,5 +34,11 @@ public class ModuleSprint extends Module {
         if (canSprint) {
             ISLClass.mc.player.setSprinting(true);
         }
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

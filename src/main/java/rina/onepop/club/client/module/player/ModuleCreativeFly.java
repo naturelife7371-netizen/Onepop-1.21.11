@@ -6,6 +6,8 @@ import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.util.client.NullUtil;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 @Registry(name = "Creative Fly", tag = "CreativeFly", description = "Forces you creative fly.", category = ModuleCategory.PLAYER)
 public class ModuleCreativeFly extends Module {
 
@@ -26,5 +28,11 @@ public class ModuleCreativeFly extends Module {
         ISLClass.mc.player.getAbilities().mayfly = true;
         ISLClass.mc.player.getAbilities().flying = true;
         ISLClass.mc.player.fallDistance = 0.0f;
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

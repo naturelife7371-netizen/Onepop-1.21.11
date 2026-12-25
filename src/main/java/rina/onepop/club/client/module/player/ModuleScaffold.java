@@ -15,6 +15,8 @@ import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueBoolean;
 import rina.onepop.club.api.util.client.NullUtil;
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
 @Registry(name = "Scaffold", tag = "Scaffold", description = "Automatically places a block in your feet.", category = ModuleCategory.PLAYER)
 public class ModuleScaffold extends Module {
@@ -23,16 +25,47 @@ public class ModuleScaffold extends Module {
 
     public static ValueBoolean settingSwing = new ValueBoolean("Swing", "Swing", "Swing hand after placing.", true);
     public static ValueBoolean settingHoldBlock = new ValueBoolean("Hold Block", "HoldBlock", "Only place while holding a block.", false);
+    public static ValueBoolean settingKeepY = new ValueBoolean("Keep Y", "KeepY", "Use the Y level from when you started (simple tower-safe behavior).", false);
 
-    public ModuleScaffold() {}
+    private int startY = Integer.MIN_VALUE;
+
+    public ModuleScaffold() {
+        this.registry(settingSwing);
+        this.registry(settingHoldBlock);
+        this.registry(settingKeepY);
+    }
+
+    @Override
+    public void onEnable() {
+        if (ISLClass.mc.player != null) {
+            this.startY = (int) Math.floor(ISLClass.mc.player.getY());
+        } else {
+            this.startY = Integer.MIN_VALUE;
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        this.startY = Integer.MIN_VALUE;
+    }
 
     public void onUpdate() {
         if (NullUtil.isPlayerWorld() || ISLClass.mc.player == null || ISLClass.mc.level == null || ISLClass.mc.gameMode == null) {
             return;
         }
 
-        BlockPos below = BlockPos.containing(ISLClass.mc.player.getX(), ISLClass.mc.player.getY() - 0.5D, ISLClass.mc.player.getZ()).below();
-        if (!canReplace(below)) {
+        if (settingKeepY.getValue() && this.startY != Integer.MIN_VALUE && ISLClass.mc.options.keyJump.isDown()) {
+            // allow going up when jumping
+            this.startY = (int) Math.floor(ISLClass.mc.player.getY());
+        }
+
+        BlockPos base = getTargetPos();
+        if (base == null) {
+            this.status("Idle");
+            return;
+        }
+
+        if (!canReplace(base)) {
             this.status("Idle");
             return;
         }
@@ -55,14 +88,51 @@ public class ModuleScaffold extends Module {
             switched = true;
         }
 
-        PlaceTarget target = findPlaceTarget(below);
-        if (target == null) {
-            if (switched) {
-                setSelectedSlotSafe(previousSlot);
+        boolean placed = tryPlace(base);
+        if (!placed) {
+            // try nearby positions around feet for stronger scaffold
+            BlockPos[] extras = new BlockPos[] {
+                    base.north(), base.south(), base.east(), base.west(),
+                    base.north().east(), base.north().west(), base.south().east(), base.south().west()
+            };
+            for (BlockPos p : extras) {
+                if (!canReplace(p)) continue;
+                if (tryPlace(p)) { placed = true; break; }
             }
-            this.status("NoTarget");
-            return;
         }
+
+        if (!placed) {
+            this.status("NoTarget");
+        }
+
+        if (switched) {
+            setSelectedSlotSafe(previousSlot);
+        }
+    }
+
+    private BlockPos getTargetPos() {
+        if (ISLClass.mc.player == null) return null;
+        double y = ISLClass.mc.player.getY() - 0.5D;
+        if (settingKeepY.getValue() && this.startY != Integer.MIN_VALUE) {
+            y = Math.min(y, this.startY - 0.5D);
+        }
+        BlockPos below = BlockPos.containing(ISLClass.mc.player.getX(), y, ISLClass.mc.player.getZ()).below();
+
+        // if moving fast, also consider the block under motion target
+        if (canReplace(below)) return below;
+
+        // Try slightly offset positions to catch edges
+        double mx = ISLClass.mc.player.getDeltaMovement().x;
+        double mz = ISLClass.mc.player.getDeltaMovement().z;
+        BlockPos moved = BlockPos.containing(ISLClass.mc.player.getX() + mx, y, ISLClass.mc.player.getZ() + mz).below();
+        if (canReplace(moved)) return moved;
+
+        return below;
+    }
+
+    private boolean tryPlace(BlockPos targetPos) {
+        PlaceTarget target = findPlaceTarget(targetPos);
+        if (target == null) return false;
 
         InteractionResult result = ISLClass.mc.gameMode.useItemOn(ISLClass.mc.player, InteractionHand.MAIN_HAND, target.hit);
         if (result != null && result.consumesAction()) {
@@ -70,13 +140,9 @@ public class ModuleScaffold extends Module {
                 ISLClass.mc.player.swing(InteractionHand.MAIN_HAND);
             }
             this.status("Placing");
-        } else {
-            this.status("Idle");
+            return true;
         }
-
-        if (switched) {
-            setSelectedSlotSafe(previousSlot);
-        }
+        return false;
     }
 
     private int findBlockSlot() {
@@ -138,6 +204,16 @@ public class ModuleScaffold extends Module {
             return new PlaceTarget(hit);
         }
 
+        // Fallback 2: search a bit lower for support
+        for (int dy = 2; dy <= 4; dy++) {
+            BlockPos down = targetPos.below(dy);
+            BlockState st = ISLClass.mc.level.getBlockState(down);
+            if (!st.isAir() && !st.getCollisionShape(ISLClass.mc.level, down).isEmpty()) {
+                Vec3 hitVec = Vec3.atCenterOf(down).add(0.0D, 0.5D, 0.0D);
+                return new PlaceTarget(new BlockHitResult(hitVec, Direction.UP, down, false));
+            }
+        }
+
         return null;
     }
 
@@ -147,5 +223,10 @@ public class ModuleScaffold extends Module {
         private PlaceTarget(BlockHitResult hit) {
             this.hit = hit;
         }
+    }
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

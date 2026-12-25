@@ -56,39 +56,47 @@ public class ModuleBurrow extends Module {
         PlaceData data = findPlaceData(pos);
         if (data == null) {
             // fallback: click the block below from above
-            data = new PlaceData(pos.below(), Direction.UP, new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
+            BlockPos below = pos.below();
+            if (!BlockUtil.isAir(below) && !BlockUtil.isReplaceable(below)) {
+                data = new PlaceData(below, Direction.UP, new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
+            } else {
+                if (settingDisable.getValue()) this.setDisabled();
+                return;
+            }
         }
 
         double x = mc.player.getX();
         double y = mc.player.getY();
         double z = mc.player.getZ();
 
-        // fake offset so server allows placement inside our feet
-        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 0.41999998688698, z, true, false));
-        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 0.7531999805212, z, true, false));
-        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.00133597911214, z, true, false));
-        PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.16610926093821, z, true, false));
+        try {
+            // fake offset so server allows placement inside our feet
+            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 0.41999998688698, z, true, false));
+            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 0.7531999805212, z, true, false));
+            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.00133597911214, z, true, false));
+            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.16610926093821, z, true, false));
 
-        int old = SlotUtil.getCurrentItemSlotHotBar();
-        if (old != slot) SlotUtil.setCurrentItem(slot);
+            int old = SlotUtil.getCurrentItemSlotHotBar();
+            if (old != slot) SlotUtil.setCurrentItem(slot);
 
-        BlockHitResult hit = new BlockHitResult(data.hitVec, data.side, data.neighbor, false);
-        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+            BlockHitResult hit = new BlockHitResult(data.hitVec, data.side, data.neighbor, false);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+            mc.player.swing(InteractionHand.MAIN_HAND);
 
-        if (old != slot) SlotUtil.setCurrentItem(old);
+            if (old != slot) SlotUtil.setCurrentItem(old);
 
-        // rubberband/finalize
-        Mode mode = (Mode) settingMode.getValue();
-        if (mode == Mode.TP) {
-            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y, z, false, false));
-        } else if (mode == Mode.STRICT) {
-            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.16610926093821, z, false, false));
-            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.0245, z, false, false));
+            // rubberband/finalize
+            Mode mode = (Mode) settingMode.getValue();
+            if (mode == Mode.TP) {
+                PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y, z, false, false));
+            } else if (mode == Mode.STRICT) {
+                PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.16610926093821, z, false, false));
+                PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 1.0245, z, false, false));
+            } else { // JUMP
+                PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 3.0, z, false, false));
+            }
             mc.player.setPos(x, y, z);
-        } else { // JUMP
-            PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 3.0, z, false, false));
-            mc.player.setPos(x, y, z);
+        } catch (Throwable ignored) {
         }
 
         if (settingDisable.getValue()) this.setDisabled();

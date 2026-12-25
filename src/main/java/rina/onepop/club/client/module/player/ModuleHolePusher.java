@@ -10,12 +10,17 @@ import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 @Registry(name = "Hole Pusher", tag = "HolePusher", description = "Get pushed by a close hole.", category = ModuleCategory.PLAYER)
 public class ModuleHolePusher extends Module {
     public static ValueNumber settingRange = new ValueNumber("Range", "Range", "Range to search for holes.", 3.0f, 1.0f, 6.0f);
     public static ValueNumber settingSpeed = new ValueNumber("Speed", "Speed", "Push speed.", 0.1f, 0.01f, 0.5f);
 
-    public ModuleHolePusher() {}
+    public ModuleHolePusher() {
+        this.registry(settingRange);
+        this.registry(settingSpeed);
+    }
 
     public void onUpdate() {
         if (NullUtil.isPlayerWorld() || ISLClass.mc.player == null || ISLClass.mc.level == null) {
@@ -78,5 +83,11 @@ public class ModuleHolePusher extends Module {
     private boolean isSolid(BlockPos pos) {
         BlockState state = ISLClass.mc.level.getBlockState(pos);
         return !state.getCollisionShape(ISLClass.mc.level, pos).isEmpty();
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

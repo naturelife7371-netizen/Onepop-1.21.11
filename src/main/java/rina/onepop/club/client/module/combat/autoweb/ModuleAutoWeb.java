@@ -25,7 +25,7 @@ import rina.onepop.club.api.util.item.SlotUtil;
 import rina.onepop.club.api.util.world.BlockUtil;
 
 @Registry(name = "Auto-Web", tag = "AutoWeb", description = "Automatically spam webs on enemy.", category = ModuleCategory.COMBAT)
-public class ModuleAutoWeb extends Module  {
+public class ModuleAutoWeb extends Module {
     public static ValueEnum settingMode = new ValueEnum("Mode", "Mode", "Mode.", Mode.NORMAL);
     public static ValueNumber settingRange = new ValueNumber("Range", "Range", "Target range.", 5.0f, 1.0f, 8.0f);
     public static ValueBoolean settingHead = new ValueBoolean("Head", "Head", "Also place web at target head.", false);
@@ -78,7 +78,10 @@ public class ModuleAutoWeb extends Module  {
             Social s = SocialManager.get(p.getName().getString());
             if (s != null && s.getType() == SocialType.FRIEND) continue;
             double d = mc.player.distanceToSqr(p);
-            if (d <= bestDist) { bestDist = d; best = p; }
+            if (d <= bestDist) {
+                bestDist = d;
+                best = p;
+            }
         }
         return best;
     }
@@ -86,13 +89,15 @@ public class ModuleAutoWeb extends Module  {
     private boolean placeAt(BlockPos pos, int slot, int old, boolean switched) {
         PlaceData data = findPlaceData(pos);
         if (data == null) return switched;
-        if (!switched) {
-            if (old != slot) SlotUtil.setCurrentItem(slot);
-            switched = true;
-        }
-        BlockHitResult hit = new BlockHitResult(data.hitVec, data.side, data.neighbor, false);
-        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        try {
+            if (!switched) {
+                if (old != slot) SlotUtil.setCurrentItem(slot);
+                switched = true;
+            }
+            BlockHitResult hit = new BlockHitResult(data.hitVec, data.side, data.neighbor, false);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+            mc.player.swing(InteractionHand.MAIN_HAND);
+        } catch (Throwable ignored) {}
         return switched;
     }
 
@@ -129,7 +134,14 @@ public class ModuleAutoWeb extends Module  {
     }
 
     private static class PlaceData {
-        public final BlockPos neighbor; public final Direction side; public final Vec3 hitVec;
-        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) { this.neighbor = neighbor; this.side = side; this.hitVec = hitVec; }
+        public final BlockPos neighbor;
+        public final Direction side;
+        public final Vec3 hitVec;
+
+        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) {
+            this.neighbor = neighbor;
+            this.side = side;
+            this.hitVec = hitVec;
+        }
     }
 }

@@ -55,6 +55,10 @@ public class ModuleTPSSync extends Module {
     @Override
     public void onEnable() {
         this.lastTime = -1L;
+        this.index = 0;
+        for (int i = 0; i < this.samples.length; i++) {
+            this.samples[i] = 20.0f;
+        }
     }
 
     public void onUpdate() {

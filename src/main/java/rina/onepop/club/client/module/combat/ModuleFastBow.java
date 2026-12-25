@@ -21,7 +21,6 @@ public class ModuleFastBow extends Module {
     @Override
     public void onDisable() {
         ticks = 0;
-        if (mc.options != null) mc.options.keyUse.setDown(false);
     }
 
     public void onUpdate() {
@@ -30,7 +29,7 @@ public class ModuleFastBow extends Module {
 
         ItemStack main = mc.player.getMainHandItem();
         ItemStack off = mc.player.getOffhandItem();
-        boolean holdingBow = main.getItem() instanceof BowItem || off.getItem() instanceof BowItem;
+        boolean holdingBow = (main != null && main.getItem() instanceof BowItem) || (off != null && off.getItem() instanceof BowItem);
         if (!holdingBow) {
             ticks = 0;
             return;
@@ -44,10 +43,13 @@ public class ModuleFastBow extends Module {
         ticks++;
         if (ticks >= settingDraw.getValue().intValue()) {
             try {
-                if (mc.gameMode != null) mc.gameMode.releaseUsingItem(mc.player);
+                if (mc.gameMode != null) {
+                    mc.gameMode.releaseUsingItem(mc.player);
+                }
             } catch (Throwable ignored) {}
-            mc.player.stopUsingItem();
-            mc.options.keyUse.setDown(true);
+            try {
+                mc.player.stopUsingItem();
+            } catch (Throwable ignored) {}
             ticks = 0;
         }
     }

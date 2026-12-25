@@ -11,11 +11,15 @@ import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 @Registry(name = "Web", tag = "Web", description = "Special module for webs!", category = ModuleCategory.PLAYER)
 public class ModuleWeb extends Module {
     public static ValueNumber settingSpeed = new ValueNumber("Speed", "Speed", "Upward speed while in web.", 0.2f, 0.05f, 1.0f);
 
-    public ModuleWeb() {}
+    public ModuleWeb() {
+        this.registry(settingSpeed);
+    }
 
     public void onUpdate() {
         if (NullUtil.isPlayerWorld() || ISLClass.mc.player == null || ISLClass.mc.level == null) {
@@ -40,5 +44,11 @@ public class ModuleWeb extends Module {
         } else {
             this.status("Idle");
         }
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

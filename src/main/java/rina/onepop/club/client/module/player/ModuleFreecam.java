@@ -14,6 +14,7 @@ import rina.onepop.club.client.event.entity.PlayerMoveEvent;
 import rina.onepop.club.client.event.network.PacketEvent;
 import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
 @Registry(name = "Freecam", tag = "Freecam", description = "Cancel your server movements and fly client.", category = ModuleCategory.PLAYER)
 public class ModuleFreecam extends Module {
     public static ValueNumber settingSpeed = new ValueNumber("Speed", "Speed", "Speed fly.", 50, 0, 100);
@@ -21,7 +22,16 @@ public class ModuleFreecam extends Module {
     public static ValueBoolean settingRotateHead = new ValueBoolean("Rotate Head", "RotateHead", "Enable head rotate to your main player at freecam.", true);
     public static ValueBoolean settingMoveDirection = new ValueBoolean("Move Direction", "MoveDirection", "Moves y by direction pitch/looking.", false);
 
-    private double startX;
+    
+
+    public ModuleFreecam() {
+        this.registry(settingSpeed);
+        this.registry(settingRotate);
+        this.registry(settingRotateHead);
+        this.registry(settingMoveDirection);
+    }
+
+private double startX;
     private double startY;
     private double startZ;
     private float startYaw;
@@ -120,5 +130,11 @@ public class ModuleFreecam extends Module {
         if (ISLClass.mc.player != null) {
             ISLClass.mc.player.noPhysics = true;
         }
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

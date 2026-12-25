@@ -36,36 +36,38 @@ public class ModuleAutoMinecartBomb extends Module {
 
         // Find a rail to place minecart on nearby
         BlockPos playerPos = mc.player.blockPosition();
-        int r = settingRange.getValue().intValue();
+        int r = Math.max(1, settingRange.getValue().intValue());
         BlockPos railPos = null;
+        double maxDistSq = settingRange.getValue().floatValue() * settingRange.getValue().floatValue();
 
-        for (int x = -r; x <= r; x++) {
-            for (int y = -2; y <= 2; y++) {
+        for (int x = -r; x <= r && railPos == null; x++) {
+            for (int y = -2; y <= 2 && railPos == null; y++) {
                 for (int z = -r; z <= r; z++) {
                     BlockPos p = playerPos.offset(x, y, z);
-                    if (mc.player.distanceToSqr(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5) > settingRange.getValue().floatValue() * settingRange.getValue().floatValue()) continue;
-                    if (BlockUtil.getBlock(p) == Blocks.RAIL || BlockUtil.getBlock(p) == Blocks.POWERED_RAIL || BlockUtil.getBlock(p) == Blocks.DETECTOR_RAIL || BlockUtil.getBlock(p) == Blocks.ACTIVATOR_RAIL) {
+                    if (mc.player.distanceToSqr(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5) > maxDistSq) continue;
+                    if (BlockUtil.getBlock(p) == Blocks.RAIL || BlockUtil.getBlock(p) == Blocks.POWERED_RAIL
+                            || BlockUtil.getBlock(p) == Blocks.DETECTOR_RAIL || BlockUtil.getBlock(p) == Blocks.ACTIVATOR_RAIL) {
                         railPos = p;
                         break;
                     }
                 }
-                if (railPos != null) break;
             }
-            if (railPos != null) break;
         }
 
         if (railPos == null && settingAutoPlaceRail.getValue()) {
             int railSlot = findRailSlot();
             if (railSlot != -1) {
-                // place rail on top of block player is looking near
+                // place rail on top of a solid block near player
                 BlockPos base = playerPos;
-                if (BlockUtil.isAir(base) && !BlockUtil.isAir(base.below())) {
+                if ((BlockUtil.isAir(base) || BlockUtil.isReplaceable(base)) && !BlockUtil.isAir(base.below()) && !BlockUtil.isReplaceable(base.below())) {
                     PlaceData pd = findPlaceData(base);
                     if (pd != null) {
                         int old = SlotUtil.getCurrentItemSlotHotBar();
                         if (old != railSlot) SlotUtil.setCurrentItem(railSlot);
-                        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(pd.hitVec, pd.side, pd.neighbor, false));
-                        mc.player.swing(InteractionHand.MAIN_HAND);
+                        try {
+                            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(pd.hitVec, pd.side, pd.neighbor, false));
+                            mc.player.swing(InteractionHand.MAIN_HAND);
+                        } catch (Throwable ignored) {}
                         if (old != railSlot) SlotUtil.setCurrentItem(old);
                     }
                 }
@@ -78,26 +80,30 @@ public class ModuleAutoMinecartBomb extends Module {
         // place minecart on rail
         int old = SlotUtil.getCurrentItemSlotHotBar();
         if (old != cartSlot) SlotUtil.setCurrentItem(cartSlot);
-        Vec3 hit = new Vec3(railPos.getX() + 0.5, railPos.getY() + 0.5, railPos.getZ() + 0.5);
-        BlockHitResult bhr = new BlockHitResult(hit, Direction.UP, railPos, false);
-        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, bhr);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        try {
+            Vec3 hit = new Vec3(railPos.getX() + 0.5, railPos.getY() + 0.5, railPos.getZ() + 0.5);
+            BlockHitResult bhr = new BlockHitResult(hit, Direction.UP, railPos, false);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, bhr);
+            mc.player.swing(InteractionHand.MAIN_HAND);
+        } catch (Throwable ignored) {}
         if (old != cartSlot) SlotUtil.setCurrentItem(old);
     }
 
     private int findRailSlot() {
+        if (mc.player == null) return -1;
         for (int i = 0; i < 9; i++) {
             ItemStack s = mc.player.getInventory().getItem(i);
-            if (s.isEmpty()) continue;
+            if (s == null || s.isEmpty()) continue;
             if (s.getItem() == Items.RAIL || s.getItem() == Items.POWERED_RAIL || s.getItem() == Items.DETECTOR_RAIL || s.getItem() == Items.ACTIVATOR_RAIL) return i;
         }
         return -1;
     }
 
     private int findHotbarItem(net.minecraft.world.item.Item item) {
+        if (mc.player == null) return -1;
         for (int i = 0; i < 9; i++) {
             ItemStack s = mc.player.getInventory().getItem(i);
-            if (!s.isEmpty() && s.getItem() == item) return i;
+            if (s != null && !s.isEmpty() && s.getItem() == item) return i;
         }
         return -1;
     }
@@ -117,7 +123,14 @@ public class ModuleAutoMinecartBomb extends Module {
     }
 
     private static class PlaceData {
-        public final BlockPos neighbor; public final Direction side; public final Vec3 hitVec;
-        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) { this.neighbor = neighbor; this.side = side; this.hitVec = hitVec; }
+        public final BlockPos neighbor;
+        public final Direction side;
+        public final Vec3 hitVec;
+
+        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) {
+            this.neighbor = neighbor;
+            this.side = side;
+            this.hitVec = hitVec;
+        }
     }
 }

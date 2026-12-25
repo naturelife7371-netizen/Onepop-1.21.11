@@ -3,10 +3,13 @@ package rina.onepop.club.client.module.combat.autotrap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import rina.onepop.club.api.module.Module;
@@ -28,7 +31,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Registry(name = "Auto-Trap", tag = "AutoTrap", description = "Automatically places block to trap a player!", category = ModuleCategory.COMBAT)
-public class ModuleAutoTrap extends Module  {
+public class ModuleAutoTrap extends Module {
     public static ValueEnum settingMode = new ValueEnum("Mode", "Mode", "Trap mode.", Mode.NORMAL);
     public static ValueNumber settingRange = new ValueNumber("Range", "Range", "Target range.", 5.0f, 1.0f, 8.0f);
     public static ValueNumber settingBlocksPerTick = new ValueNumber("Blocks Per Tick", "BlocksPerTick", "How many blocks to place per update.", 4, 1, 8);
@@ -120,7 +123,6 @@ public class ModuleAutoTrap extends Module  {
         list.add(feet.above().west());
         if (settingTop.getValue()) {
             list.add(feet.above(2));
-            // some trap schemes add one support at y+2 side before top; keep simple
         }
 
         // place lower/support blocks first
@@ -130,7 +132,18 @@ public class ModuleAutoTrap extends Module  {
 
     private boolean needsPlace(BlockPos pos) {
         if (mc.level == null) return false;
-        return BlockUtil.isAir(pos) || BlockUtil.isReplaceable(pos);
+        if (!(BlockUtil.isAir(pos) || BlockUtil.isReplaceable(pos))) return false;
+        AABB box = new AABB(pos);
+        List<Entity> entities = mc.level.getEntities((Entity) null, box, e -> e != null && e.isAlive() && !(e instanceof ItemEntity));
+        for (Entity e : entities) {
+            if (e instanceof Player) continue; // target may be inside; still attempt? better skip if blocking
+            return false;
+        }
+        // if a player occupies (target), allow placing only if not the local player and block is replaceable
+        for (Entity e : entities) {
+            if (e == mc.player) return false;
+        }
+        return true;
     }
 
     private int findObsidian() {
@@ -173,6 +186,7 @@ public class ModuleAutoTrap extends Module  {
         public final BlockPos neighbor;
         public final Direction side;
         public final Vec3 hitVec;
+
         public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) {
             this.neighbor = neighbor;
             this.side = side;

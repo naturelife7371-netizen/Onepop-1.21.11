@@ -3,9 +3,12 @@ package rina.onepop.club.client.module.combat.selftrap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import rina.onepop.club.api.module.Module;
@@ -26,7 +29,7 @@ public class ModuleSelfTrap extends Module {
     public static ValueNumber settingBlocksPerTick = new ValueNumber("Blocks Per Tick", "BlocksPerTick", "How many blocks to place per update.", 4, 1, 8);
     public static ValueBoolean settingTop = new ValueBoolean("Top", "Top", "Place block on top (above head).", true);
 
-    public ModuleSelfTrap(){
+    public ModuleSelfTrap() {
         this.registry(settingDisableOnComplete);
         this.registry(settingBlocksPerTick);
         this.registry(settingTop);
@@ -101,7 +104,14 @@ public class ModuleSelfTrap extends Module {
 
     private boolean needsPlace(BlockPos pos) {
         if (mc.level == null) return false;
-        return BlockUtil.isAir(pos) || BlockUtil.isReplaceable(pos);
+        if (!(BlockUtil.isAir(pos) || BlockUtil.isReplaceable(pos))) return false;
+        AABB box = new AABB(pos);
+        List<Entity> entities = mc.level.getEntities((Entity) null, box, e -> e != null && e.isAlive() && !(e instanceof ItemEntity));
+        for (Entity e : entities) {
+            if (e == mc.player) continue;
+            return false;
+        }
+        return true;
     }
 
     private int findObsidian() {
@@ -148,6 +158,7 @@ public class ModuleSelfTrap extends Module {
         public final BlockPos neighbor;
         public final Direction side;
         public final Vec3 hitVec;
+
         public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) {
             this.neighbor = neighbor;
             this.side = side;

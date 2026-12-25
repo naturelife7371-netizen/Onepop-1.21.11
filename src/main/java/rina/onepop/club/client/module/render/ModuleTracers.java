@@ -5,7 +5,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import rina.onepop.club.api.ISLClass;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
@@ -14,6 +14,7 @@ import rina.onepop.club.api.setting.value.ValueBoolean;
 import rina.onepop.club.api.setting.value.ValueColor;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
+import rina.onepop.club.api.util.render.RenderUtil;
 import rina.onepop.club.client.event.client.ClientTickEvent;
 import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
@@ -37,12 +38,10 @@ public class ModuleTracers extends Module {
 
     public static ValueNumber settingLineSize = new ValueNumber("Line Size", "LineSize", "Sets line size.", 1f, 1f, 5f);
 
-    private int lastCount = 0;
-
     @Listener
     public void onUpdate(ClientTickEvent event) {
         if (NullUtil.isPlayerWorld() || mc.player == null || mc.level == null) {
-            this.lastCount = 0;
+            this.status("0t");
             return;
         }
 
@@ -54,7 +53,6 @@ public class ModuleTracers extends Module {
             count++;
         }
 
-        this.lastCount = count;
         this.status(count + "t");
     }
 
@@ -64,17 +62,23 @@ public class ModuleTracers extends Module {
             return;
         }
 
-        // Best-effort: rendering lines requires a working RenderUtil line API in this port.
-        // We keep safe target validation/state so the module is functional and non-crashing.
         for (Entity entity : ISLClass.mc.level.entitiesForRendering()) {
             if (entity == null || entity == mc.player) continue;
             final Color color = getCheckedColorByEntity(entity);
             if (color == null) continue;
             if (!settingChunk.getValue() && mc.player.distanceTo(entity) > settingRange.getValue().floatValue()) continue;
 
-            // Validate entity position (keeps logic active and safe for future renderer hookup).
-            Vec3 pos = entity.position();
-            if (pos == null) continue;
+            try {
+                AABB bb = entity.getBoundingBox();
+                if (bb == null) continue;
+                float line = settingLineSize.getValue().floatValue();
+                // Safe/simple visual: draw outline around entity bounding box (runtime-visible).
+                RenderUtil.drawOutlineBlock(camera,
+                        bb.minX, bb.minY, bb.minZ,
+                        (bb.maxX - bb.minX), (bb.maxY - bb.minY), (bb.maxZ - bb.minZ),
+                        line, new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.min(255, Math.max(40, color.getAlpha()))));
+            } catch (Throwable ignored) {
+            }
         }
     }
 

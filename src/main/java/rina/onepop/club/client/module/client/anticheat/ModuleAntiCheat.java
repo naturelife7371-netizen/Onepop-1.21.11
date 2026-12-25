@@ -24,11 +24,14 @@ public class ModuleAntiCheat extends Module {
 
     public static float getRange() {
         float range = 4.5f;
-        if (settingType.getValue() == Type.NCP) {
-            range = 4.3f;
-        }
-        if (settingType.getValue() == Type.VANILLA) {
-            range = 4.5f;
+        try {
+            final Type type = (Type)(Object) settingType.getValue();
+            if (type == Type.NCP) {
+                range = 4.3f;
+            } else if (type == Type.VANILLA) {
+                range = 4.5f;
+            }
+        } catch (Throwable ignored) {
         }
         return range;
     }

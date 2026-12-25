@@ -1,5 +1,7 @@
 package rina.onepop.club.client.module.render.esp;
 
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
@@ -8,6 +10,7 @@ import rina.onepop.club.api.setting.value.ValueBoolean;
 import rina.onepop.club.api.setting.value.ValueColor;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
+import rina.onepop.club.api.util.render.RenderUtil;
 import rina.onepop.club.client.event.client.ClientTickEvent;
 import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
@@ -51,8 +54,24 @@ public class ModuleStorageESP extends Module {
         if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) {
             return;
         }
-        // Render pipeline utilities are stubbed in this port; keep scanning/state functional.
-        this.status(String.valueOf(this.renderList.size()));
+
+        float line = settingLineSize.getValue().floatValue();
+        int lineAlpha = settingLineAlpha.getValue().intValue();
+        int count = 0;
+        for (BlockEntity be : new ArrayList<>(this.renderList)) {
+            if (be == null) continue;
+            BlockPos pos = be.getBlockPos();
+            if (pos == null) continue;
+            Color color = getColor(be);
+            if (color == null) continue;
+            try {
+                RenderUtil.drawSolidBlock(camera, pos, color);
+                RenderUtil.drawOutlineBlock(camera, pos, line, new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.max(0, Math.min(255, lineAlpha))));
+                count++;
+            } catch (Throwable ignored) {
+            }
+        }
+        this.status(String.valueOf(count));
     }
 
     @Listener
@@ -73,6 +92,7 @@ public class ModuleStorageESP extends Module {
                     final var pos = base.offset(x, y, z);
                     final BlockEntity be = mc.level.getBlockEntity(pos);
                     if (be == null) continue;
+                    if (getColor(be) == null) continue;
                     if (!settingChunk.getValue() && pos.distToCenterSqr(mc.player.getX(), mc.player.getY(), mc.player.getZ()) > (double) range * range) continue;
                     this.renderList.add(be);
                 }
@@ -80,5 +100,22 @@ public class ModuleStorageESP extends Module {
         }
 
         this.status(String.valueOf(this.renderList.size()));
+    }
+
+    private Color getColor(BlockEntity be) {
+        if (be instanceof EnderChestBlockEntity && settingEnchest.getValue()) {
+            return settingEnchest.getColor();
+        }
+        if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && settingChest.getValue()) {
+            return settingChest.getColor();
+        }
+        if (be instanceof ShulkerBoxBlockEntity && settingShulker.getValue()) {
+            Color c = new Color(255, 120, 200, settingShulkerAlpha.getValue().intValue());
+            return c;
+        }
+        if ((be instanceof FurnaceBlockEntity || be instanceof DispenserBlockEntity || be instanceof HopperBlockEntity || be instanceof BlastFurnaceBlockEntity || be instanceof SmokerBlockEntity || be instanceof BrewingStandBlockEntity) && settingRandom.getValue()) {
+            return settingRandom.getColor();
+        }
+        return null;
     }
 }

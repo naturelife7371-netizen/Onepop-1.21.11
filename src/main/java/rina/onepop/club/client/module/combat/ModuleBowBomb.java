@@ -33,7 +33,7 @@ public class ModuleBowBomb extends Module {
 
         ItemStack main = mc.player.getMainHandItem();
         ItemStack off = mc.player.getOffhandItem();
-        boolean holdingBow = main.getItem() instanceof BowItem || off.getItem() instanceof BowItem;
+        boolean holdingBow = (main != null && main.getItem() instanceof BowItem) || (off != null && off.getItem() instanceof BowItem);
         if (!holdingBow || !mc.player.isUsingItem()) {
             ticks = 0;
             return;
@@ -52,10 +52,13 @@ public class ModuleBowBomb extends Module {
         }
 
         try {
-            if (mc.gameMode != null) mc.gameMode.releaseUsingItem(mc.player);
+            if (mc.gameMode != null) {
+                mc.gameMode.releaseUsingItem(mc.player);
+            }
         } catch (Throwable ignored) {}
-        mc.player.stopUsingItem();
-        mc.options.keyUse.setDown(true);
+        try {
+            mc.player.stopUsingItem();
+        } catch (Throwable ignored) {}
         ticks = 0;
     }
 }

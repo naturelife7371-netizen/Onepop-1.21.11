@@ -3,9 +3,13 @@ package rina.onepop.club.client.module.combat.surround;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import rina.onepop.club.api.module.Module;
@@ -109,11 +113,20 @@ public class ModuleSurround extends Module {
 
     private boolean needsPlace(BlockPos pos) {
         if (mc.level == null) return false;
-        if (!BlockUtil.isReplaceable(pos) && !BlockUtil.isAir(pos)) {
+        if (!BlockUtil.isAir(pos) && !BlockUtil.isReplaceable(pos)) {
             return false;
         }
-        // Don't place if an entity (other than items) is occupying it in a way that makes it not placeable
-        return BlockUtil.isAir(pos) || BlockUtil.isReplaceable(pos);
+        // don't place if a living/blocking entity occupies the space
+        AABB box = new AABB(pos);
+        List<Entity> entities = mc.level.getEntities((Entity) null, box, e -> e != null && e.isAlive() && !(e instanceof ItemEntity) && !(e instanceof PrimedTnt));
+        if (!entities.isEmpty()) {
+            // allow if only self somehow? (shouldn't happen for surround)
+            for (Entity e : entities) {
+                if (e == mc.player) continue;
+                return false;
+            }
+        }
+        return true;
     }
 
     private int findObsidianHotbar() {
@@ -149,14 +162,11 @@ public class ModuleSurround extends Module {
     private PlaceData findPlaceData(BlockPos target) {
         if (mc.level == null) return null;
 
-        // Prefer a side that is not UP if possible? Any solid neighbor is fine.
         for (Direction dir : Direction.values()) {
             BlockPos neighbor = target.relative(dir);
             if (BlockUtil.isAir(neighbor) || BlockUtil.isReplaceable(neighbor)) {
                 continue;
             }
-            // don't click blacklisted interactable blocks? BlockUtil has BLACK_LIST but we can still place against them usually;
-            // safer to skip blacklisted to avoid opening containers.
             if (BlockUtil.BLACK_LIST.contains(BlockUtil.getBlock(neighbor))) {
                 continue;
             }
@@ -170,7 +180,6 @@ public class ModuleSurround extends Module {
             return new PlaceData(neighbor, side, hitVec);
         }
 
-        // Fallback: allow clicking blacklisted neighbors if nothing else (rare)
         for (Direction dir : Direction.values()) {
             BlockPos neighbor = target.relative(dir);
             if (BlockUtil.isAir(neighbor) || BlockUtil.isReplaceable(neighbor)) {

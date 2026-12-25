@@ -15,16 +15,28 @@ import rina.onepop.club.api.util.network.PacketUtil;
 public class ModuleCritical extends Module {
     public static ValueEnum settingMode = new ValueEnum("Mode", "Mode", "Critical mode.", Mode.PACKET);
 
+    private int cooldown = 0;
+
     public ModuleCritical() {
         this.registry(settingMode);
+    }
+
+    @Override
+    public void onDisable() {
+        cooldown = 0;
     }
 
     public void onUpdate() {
         if (NullUtil.isPlayerWorld()) return;
         if (mc.player == null || mc.level == null) return;
+        if (cooldown > 0) {
+            cooldown--;
+            return;
+        }
         if (!mc.options.keyAttack.isDown()) return;
         if (mc.player.isInLava() || mc.player.isInWater() || mc.player.onClimbable() || mc.player.isPassenger()) return;
         if (!mc.player.onGround()) return;
+        if (mc.player.getAttackStrengthScale(0.0f) < 0.9f) return;
 
         HitResult hit = mc.hitResult;
         if (!(hit instanceof EntityHitResult ehr)) return;
@@ -49,5 +61,7 @@ public class ModuleCritical extends Module {
             PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 0.1100013579, z, false, false));
             PacketUtil.send(new ServerboundMovePlayerPacket.Pos(x, y + 0.0000013579, z, false, false));
         }
+
+        cooldown = 2;
     }
 }

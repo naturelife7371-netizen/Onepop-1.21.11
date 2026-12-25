@@ -1,9 +1,10 @@
 package rina.onepop.club.client.module.render.esp;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.phys.AABB;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
 import rina.onepop.club.api.module.registry.Registry;
@@ -11,6 +12,8 @@ import rina.onepop.club.api.setting.value.ValueBoolean;
 import rina.onepop.club.api.setting.value.ValueColor;
 import rina.onepop.club.api.setting.value.ValueEnum;
 import rina.onepop.club.api.setting.value.ValueNumber;
+import rina.onepop.club.api.util.client.NullUtil;
+import rina.onepop.club.api.util.render.RenderUtil;
 import rina.onepop.club.client.event.render.RenderModelEvent;
 import rina.onepop.club.client.module.render.esp.impl.Mode;
 import rina.onepop.club.client.module.render.esp.impl.Type;
@@ -61,6 +64,28 @@ public class ModuleEntityESP extends Module {
 
             ProcessESP.entityESP(event, settingScale.getValue().floatValue(), settingOffsetY.getValue().floatValue(), settingAlpha.getValue().intValue(), settingLineSize.getValue().floatValue(), settingLineType.getValue() != Type.WIRE, !settingFrustumNoRender.getValue(), color, (Mode) settingRenderMode.getValue());
         }
+    }
+
+    @Override
+    public void onRender3D() {
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) return;
+        int count = 0;
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity == null || entity == mc.player) continue;
+            ValueColor color = getColorByCheck(entity);
+            if (color == null) continue;
+            try {
+                AABB bb = entity.getBoundingBox();
+                Color c = color.getColor();
+                Color outline = color.getColor(Math.max(40, settingAlpha.getValue().intValue()));
+                float line = settingLineSize.getValue().floatValue();
+                RenderUtil.drawSolidBlock(camera, bb.minX, bb.minY, bb.minZ, (bb.maxX - bb.minX), (bb.maxY - bb.minY), (bb.maxZ - bb.minZ), new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.min(90, c.getAlpha())));
+                RenderUtil.drawOutlineBlock(camera, bb.minX, bb.minY, bb.minZ, (bb.maxX - bb.minX), (bb.maxY - bb.minY), (bb.maxZ - bb.minZ), line, outline);
+                count++;
+            } catch (Throwable ignored) {
+            }
+        }
+        this.status(String.valueOf(count));
     }
 
     public ValueColor getColorByCheck(Entity entity) {

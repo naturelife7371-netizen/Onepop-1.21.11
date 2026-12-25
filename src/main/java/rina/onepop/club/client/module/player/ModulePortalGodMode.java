@@ -7,6 +7,7 @@ import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.client.event.network.PacketEvent;
 import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
 @Registry(name = "Portal God Mode", tag = "PortalGodMode", description = "Cancel confirm teleport from client side.", category = ModuleCategory.PLAYER)
 public class ModulePortalGodMode extends Module {
 
@@ -28,5 +29,11 @@ public class ModulePortalGodMode extends Module {
         if (event.getPacket() instanceof ServerboundAcceptTeleportationPacket) {
             event.setCanceled(true);
         }
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

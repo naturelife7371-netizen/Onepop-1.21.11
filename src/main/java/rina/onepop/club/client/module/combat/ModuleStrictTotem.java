@@ -22,6 +22,11 @@ public class ModuleStrictTotem extends Module {
         this.registry(settingOnlyWhenNoTotem);
     }
 
+    @Override
+    public void onEnable() {
+        ticks = 0;
+    }
+
     public void onUpdate() {
         if (NullUtil.isPlayerWorld()) return;
         if (mc.player == null || mc.level == null || mc.gameMode == null) return;
@@ -30,26 +35,24 @@ public class ModuleStrictTotem extends Module {
         if (ticks++ % 2 != 0) return; // small throttle
 
         ItemStack off = mc.player.getOffhandItem();
-        boolean hasTotem = off.getItem() == Items.TOTEM_OF_UNDYING;
+        boolean hasTotem = off != null && off.getItem() == Items.TOTEM_OF_UNDYING;
         if (settingOnlyWhenNoTotem.getValue() && hasTotem) return;
 
         float health = mc.player.getHealth() + mc.player.getAbsorptionAmount();
-        if (health > settingHealth.getValue().floatValue() && hasTotem) return;
-        if (health > settingHealth.getValue().floatValue() && !hasTotem && settingHealth.getValue().floatValue() < 36.0f) {
-            // only enforce based on health threshold
-            return;
-        }
+        if (health > settingHealth.getValue().floatValue()) return;
 
         int totemSlot = findTotemSlot();
         if (totemSlot == -1) return;
 
         // Player inventory menu: offhand is container slot 45
-        // Click totem slot then offhand then totem slot (swap)
         try {
             int containerId = mc.player.inventoryMenu.containerId;
             mc.gameMode.handleInventoryMouseClick(containerId, totemSlot, 0, ClickType.PICKUP, mc.player);
             mc.gameMode.handleInventoryMouseClick(containerId, 45, 0, ClickType.PICKUP, mc.player);
-            mc.gameMode.handleInventoryMouseClick(containerId, totemSlot, 0, ClickType.PICKUP, mc.player);
+            // If cursor is not empty, put it back
+            if (!mc.player.containerMenu.getCarried().isEmpty()) {
+                mc.gameMode.handleInventoryMouseClick(containerId, totemSlot, 0, ClickType.PICKUP, mc.player);
+            }
         } catch (Throwable ignored) {
         }
     }
@@ -59,7 +62,7 @@ public class ModuleStrictTotem extends Module {
         // container slots: 9-35 main inv, 36-44 hotbar
         for (int i = 9; i <= 44; i++) {
             ItemStack stack = mc.player.inventoryMenu.getSlot(i).getItem();
-            if (!stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) {
+            if (stack != null && !stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) {
                 return i;
             }
         }

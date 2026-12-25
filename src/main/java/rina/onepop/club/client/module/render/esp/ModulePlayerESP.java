@@ -2,6 +2,7 @@ package rina.onepop.club.client.module.render.esp;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import rina.onepop.club.api.ISLClass;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
@@ -11,6 +12,7 @@ import rina.onepop.club.api.setting.value.ValueColor;
 import rina.onepop.club.api.setting.value.ValueEnum;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
+import rina.onepop.club.api.util.render.RenderUtil;
 import rina.onepop.club.client.event.render.RenderModelEvent;
 import rina.onepop.club.client.module.render.esp.impl.Mode;
 import rina.onepop.club.client.module.render.esp.impl.Type;
@@ -63,5 +65,29 @@ public class ModulePlayerESP extends Module {
 
         event.setCanceled(true);
         ProcessESP.entityESP(event, settingScale.getValue().floatValue(), settingOffsetY.getValue().floatValue(), settingAlpha.getValue().intValue(), settingLineSize.getValue().floatValue(), settingLineType.getValue() != Type.WIRE, !settingFrustumNoRender.getValue(), settingPlayer, (Mode) settingRenderMode.getValue());
+    }
+
+    @Override
+    public void onRender3D() {
+        if (NullUtil.isPlayerWorld() || mc.level == null || mc.player == null) return;
+        if (!settingPlayer.getValue()) return;
+
+        int count = 0;
+        for (Player player : mc.level.players()) {
+            if (player == null) continue;
+            if (player == mc.player && !settingSelf.getValue()) continue;
+            if (player.isRemoved()) continue;
+            try {
+                AABB bb = player.getBoundingBox();
+                Color c = settingPlayer.getColor();
+                Color outline = settingPlayer.getColor(Math.max(40, settingAlpha.getValue().intValue()));
+                float line = settingLineSize.getValue().floatValue();
+                RenderUtil.drawSolidBlock(camera, bb.minX, bb.minY, bb.minZ, (bb.maxX - bb.minX), (bb.maxY - bb.minY), (bb.maxZ - bb.minZ), new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.min(90, c.getAlpha())));
+                RenderUtil.drawOutlineBlock(camera, bb.minX, bb.minY, bb.minZ, (bb.maxX - bb.minX), (bb.maxY - bb.minY), (bb.maxZ - bb.minZ), line, outline);
+                count++;
+            } catch (Throwable ignored) {
+            }
+        }
+        this.status(String.valueOf(count));
     }
 }

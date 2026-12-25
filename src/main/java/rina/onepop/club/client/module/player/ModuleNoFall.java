@@ -8,11 +8,15 @@ import rina.onepop.club.api.module.registry.Registry;
 import rina.onepop.club.api.setting.value.ValueNumber;
 import rina.onepop.club.api.util.client.NullUtil;
 
+import rina.onepop.club.client.event.client.RunTickEvent;
+import team.stiff.pomelo.impl.annotated.handler.annotation.Listener;
 @Registry(name = "No Fall", tag = "NoFall", description = "Prevent fall.", category = ModuleCategory.PLAYER)
 public class ModuleNoFall extends Module {
     public static ValueNumber settingDistance = new ValueNumber("Distance", "Distance", "Fall distance before handling.", 2.5f, 1.0f, 10.0f);
 
-    public ModuleNoFall() {}
+    public ModuleNoFall() {
+        this.registry(settingDistance);
+    }
 
     public void onUpdate() {
         if (NullUtil.isPlayerWorld() || ISLClass.mc.player == null) {
@@ -31,5 +35,11 @@ public class ModuleNoFall extends Module {
         } else {
             this.status("Idle");
         }
+    }
+
+
+    @Listener
+    public void onTick(RunTickEvent event) {
+        this.onUpdate();
     }
 }

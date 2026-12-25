@@ -24,7 +24,7 @@ public class ModuleSelfWeb extends Module {
     public static ValueBoolean settingHead = new ValueBoolean("Head", "Head", "Also place web at head position.", false);
     public static ValueBoolean settingDisableOnComplete = new ValueBoolean("Disable On Complete", "DisableOnComplete", "Disable when placed.", true);
 
-    public ModuleSelfWeb(){
+    public ModuleSelfWeb() {
         this.registry(settingMode);
         this.registry(settingHead);
         this.registry(settingDisableOnComplete);
@@ -68,13 +68,15 @@ public class ModuleSelfWeb extends Module {
     private boolean placeAt(BlockPos pos, int slot, int old, boolean switched) {
         PlaceData data = findPlaceData(pos);
         if (data == null) return switched;
-        if (!switched) {
-            if (old != slot) SlotUtil.setCurrentItem(slot);
-            switched = true;
-        }
-        BlockHitResult hit = new BlockHitResult(data.hitVec, data.side, data.neighbor, false);
-        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        try {
+            if (!switched) {
+                if (old != slot) SlotUtil.setCurrentItem(slot);
+                switched = true;
+            }
+            BlockHitResult hit = new BlockHitResult(data.hitVec, data.side, data.neighbor, false);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+            mc.player.swing(InteractionHand.MAIN_HAND);
+        } catch (Throwable ignored) {}
         return switched;
     }
 
@@ -111,7 +113,14 @@ public class ModuleSelfWeb extends Module {
     }
 
     private static class PlaceData {
-        public final BlockPos neighbor; public final Direction side; public final Vec3 hitVec;
-        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) { this.neighbor = neighbor; this.side = side; this.hitVec = hitVec; }
+        public final BlockPos neighbor;
+        public final Direction side;
+        public final Vec3 hitVec;
+
+        public PlaceData(BlockPos neighbor, Direction side, Vec3 hitVec) {
+            this.neighbor = neighbor;
+            this.side = side;
+            this.hitVec = hitVec;
+        }
     }
 }

@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import rina.onepop.club.api.module.Module;
 import rina.onepop.club.api.module.impl.ModuleCategory;
@@ -37,12 +38,10 @@ public class ModuleKillAura extends Module {
     public void onUpdate() {
         if (NullUtil.isPlayerWorld()) return;
         if (mc.player == null || mc.level == null || mc.gameMode == null) return;
+        if (mc.player.isSpectator() || !mc.player.isAlive()) return;
 
-        if (settingOnlySwordAxe.getValue()) {
-            String name = mc.player.getMainHandItem().getItem().toString().toLowerCase();
-            if (!name.contains("sword") && !name.contains("axe") && !name.contains("trident")) {
-                return;
-            }
+        if (settingOnlySwordAxe.getValue() && !isWeapon(mc.player.getMainHandItem())) {
+            return;
         }
 
         if (settingCooldown.getValue() && mc.player.getAttackStrengthScale(0.0f) < 1.0f) {
@@ -58,13 +57,22 @@ public class ModuleKillAura extends Module {
         }
     }
 
+    private boolean isWeapon(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        String nm = stack.getItem().toString().toLowerCase(); if (nm.contains("sword") || nm.contains("axe") || nm.contains("trident")) {
+            return true;
+        }
+        String name = stack.getItem().toString().toLowerCase();
+        return name.contains("sword") || name.contains("axe") || name.contains("trident");
+    }
+
     private LivingEntity findTarget(float range) {
         LivingEntity best = null;
         double bestDist = range * range;
         AABB box = mc.player.getBoundingBox().inflate(range);
 
-        for (Entity e : mc.level.getEntitiesOfClass(LivingEntity.class, box, ent -> ent != null && ent.isAlive() && ent != mc.player)) {
-            LivingEntity living = (LivingEntity) e;
+        for (Entity e : mc.level.getEntitiesOfClass(LivingEntity.class, box, ent -> ent != null && ent.isAlive() && ent != mc.player && !ent.isRemoved())) {
+            if (!(e instanceof LivingEntity living)) continue;
             boolean isPlayer = e instanceof Player;
             boolean isMob = e instanceof Monster;
 
@@ -72,12 +80,12 @@ public class ModuleKillAura extends Module {
             if (!isPlayer && isMob && !settingMobs.getValue()) continue;
             if (!isPlayer && !isMob) continue;
 
-            if (isPlayer) {
-                Social social = SocialManager.get(((Player) e).getName().getString());
+            if (e instanceof Player player) {
+                Social social = SocialManager.get(player.getName().getString());
                 if (social != null && social.getType() == SocialType.FRIEND) continue;
             }
 
-            double dist = mc.player.distanceToSqr(e);
+            double dist = mc.player.distanceToSqr(e.getX(), e.getY(), e.getZ());
             if (dist <= bestDist) {
                 bestDist = dist;
                 best = living;

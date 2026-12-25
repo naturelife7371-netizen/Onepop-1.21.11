@@ -32,30 +32,33 @@ public class ModuleAutoArmour extends Module {
         if (NullUtil.isPlayerWorld()) return;
         if (mc.player == null || mc.level == null || mc.gameMode == null) return;
         if (mc.player.containerMenu != null && mc.player.containerMenu != mc.player.inventoryMenu) return;
+        if (!mc.player.containerMenu.getCarried().isEmpty()) return;
 
         if (ticks++ < settingDelay.getValue().intValue()) return;
         ticks = 0;
 
         // Armor slots in player inventory menu: 5 helmet,6 chest,7 legs,8 boots
-        tryEquip(5, EquipmentSlot.HEAD);
-        tryEquip(6, EquipmentSlot.CHEST);
-        tryEquip(7, EquipmentSlot.LEGS);
-        tryEquip(8, EquipmentSlot.FEET);
+        if (tryEquip(5, EquipmentSlot.HEAD)) return;
+        if (tryEquip(6, EquipmentSlot.CHEST)) return;
+        if (tryEquip(7, EquipmentSlot.LEGS)) return;
+        if (tryEquip(8, EquipmentSlot.FEET)) return;
     }
 
-    private void tryEquip(int armorContainerSlot, EquipmentSlot slot) {
-        if (mc.player == null || mc.gameMode == null) return;
-        ItemStack current = mc.player.inventoryMenu.getSlot(armorContainerSlot).getItem();
-        boolean empty = current.isEmpty() || current.getItem() == Items.AIR;
+    private boolean tryEquip(int armorContainerSlot, EquipmentSlot slot) {
+        if (mc.player == null || mc.gameMode == null) return false;
+        if (armorContainerSlot < 0 || armorContainerSlot >= mc.player.inventoryMenu.slots.size()) return false;
 
-        if (!empty && settingOnlyEmpty.getValue()) return;
+        ItemStack current = mc.player.inventoryMenu.getSlot(armorContainerSlot).getItem();
+        boolean empty = current == null || current.isEmpty() || current.getItem() == Items.AIR;
+
+        if (!empty && settingOnlyEmpty.getValue()) return false;
 
         int bestSlot = -1;
         int bestScore = empty ? -1 : score(current);
 
-        for (int i = 9; i <= 44; i++) {
+        for (int i = 9; i <= 44 && i < mc.player.inventoryMenu.slots.size(); i++) {
             ItemStack stack = mc.player.inventoryMenu.getSlot(i).getItem();
-            if (stack.isEmpty()) continue;
+            if (stack == null || stack.isEmpty()) continue;
             if (!isArmorForSlot(stack, slot)) continue;
             int sc = score(stack);
             if (sc > bestScore) {
@@ -64,15 +67,17 @@ public class ModuleAutoArmour extends Module {
             }
         }
 
-        if (bestSlot == -1) return;
+        if (bestSlot == -1) return false;
 
         if (!empty) {
-            if (bestScore <= score(current)) return;
+            if (bestScore <= score(current)) return false;
+            // Move current armor out first (to free slot)
             mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, armorContainerSlot, 0, ClickType.QUICK_MOVE, mc.player);
-            return; // one action per tick
+            return true; // one action per tick
         }
 
         mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, bestSlot, 0, ClickType.QUICK_MOVE, mc.player);
+        return true;
     }
 
     private boolean isArmorForSlot(ItemStack stack, EquipmentSlot slot) {
@@ -104,6 +109,7 @@ public class ModuleAutoArmour extends Module {
             durabilityBonus = Math.max(0, stack.getMaxDamage() - stack.getDamageValue()) / 50;
         } catch (Throwable ignored) {}
 
-        return material * 100 + durabilityBonus;
+        int ench = stack.isEnchanted() ? 5 : 0;
+        return material * 100 + durabilityBonus + ench;
     }
 }
